@@ -1,0 +1,51 @@
+:root {
+  /* 墨与纸：报头深墨，正文用中性纸白（去掉偏绿，让红涨绿跌更干净） */
+  --ink: #12161b;
+  --ink-2: #232b33;
+  --ink-3: #4d575f;
+  --ink-4: #666f76;
+  --paper: #f2f2ee;
+  --paper-2: #fbfaf8;
+  --line: #d8dbd2;
+  --line-soft: #e6e8e1;
+
+  /* 栏目专色：加深到正文可读对比度，同时保持低饱和的报刊感 */
+  --flash: #1e3d63;
+  --deal: #8c3f4c;
+  --gold: #856220;
+  --oil: #1f615c;
+
+  /* 行情涨跌沿用国内习惯：红涨绿跌 */
+  --up: #b23a22;
+  --down: #1f6b4a;
+
+  /* 深色面板（行情条、页脚）上的前景色，按深墨背景调过对比度 */
+  --on-ink: #d5dbd7;
+  --on-ink-strong: #f2f4f1;
+  --on-ink-muted: #8a948f;
+  --on-ink-line: #2a3138;
+  --on-ink-up: #f09a7e;
+  --on-ink-down: #74c79f;
+
+  /* 图表：轴线、网格、提示框 */
+  --chart-axis: #d8dbd2;
+  --chart-grid: #e6e8e1;
+  --chart-tip-bg: #12161b;
+  --chart-tip-fg: #f2f2ee;
+  --chart-zoom-bg: #e9ebe4;
+
+  /* 语义底色：提示条、状态标签。从对应语义色推导，不用灰 */
+  --tint-info: #e8ece4;
+  --tint-warn: #f5efe2;
+  --tint-error: #f8e8e4;
+  --tint-ok: #e6efe9;
+  --tint-muted: #eceee8;
+
+  --font-display: "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", "Source Han Serif SC", serif;
+  --font-body: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Hiragino Sans GB", system-ui, sans-serif;
+  --font-num: "Bahnschrift", "DIN Alternate", "Roboto Mono", ui-monospace, "Consolas", monospace;
+
+  --radius: 3px;
+  --shell: 1240px;
+  --gap: 28px;
+}

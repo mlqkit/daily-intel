@@ -1,0 +1,41 @@
+# 生产部署：后端 + 前端 两个容器，宿主机 Nginx 做 TLS 反代到 frontend:8080
+# 后端必须单实例（进程内 APScheduler，多副本会重复采集）
+# 使用方法见 README「生产部署（Docker + GitHub Actions）」
+name: daily-intel
+
+services:
+  backend:
+    image: ghcr.io/${GHCR_OWNER:?set GHCR_OWNER in .env}/daily-intel-backend:${IMAGE_TAG:-latest}
+    container_name: daily-intel-backend
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env          # 数据库连接、ADMIN_TOKEN 等，放在服务器本地，不进镜像
+    expose:
+      - "8000"                  # 仅容器网络内可达，不对外暴露
+    networks:
+      - daily-intel
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api').status==200 else 1)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 90s         # 首次启动会采集一轮，给足时间
+
+  frontend:
+    image: ghcr.io/${GHCR_OWNER:?set GHCR_OWNER in .env}/daily-intel-frontend:${IMAGE_TAG:-latest}
+    container_name: daily-intel-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "127.0.0.1:8080:80"     # 只绑定本机，宿主机 Nginx 反代到这里
+    networks:
+      - daily-intel
+
+networks:
+  daily-intel:
+    driver: bridge
