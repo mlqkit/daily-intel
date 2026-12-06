@@ -6,6 +6,8 @@ name: daily-intel
 services:
   backend:
     image: ghcr.io/${GHCR_OWNER:?set GHCR_OWNER in .env}/daily-intel-backend:${IMAGE_TAG:-latest}
+    build:
+      context: ./backend
     container_name: daily-intel-backend
     restart: unless-stopped
     env_file:
@@ -27,6 +29,8 @@ services:
 
   frontend:
     image: ghcr.io/${GHCR_OWNER:?set GHCR_OWNER in .env}/daily-intel-frontend:${IMAGE_TAG:-latest}
+    build:
+      context: ./frontend
     container_name: daily-intel-frontend
     restart: unless-stopped
     depends_on:
