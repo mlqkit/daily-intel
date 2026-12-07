@@ -21,7 +21,6 @@ const sources = [
     </div>
     <div class="shell copy">
       <span>© {{ year }} 情报台</span>
-      <RouterLink to="/admin" class="admin-link">管理端</RouterLink>
     </div>
   </footer>
 </template>
@@ -78,18 +77,7 @@ const sources = [
   letter-spacing: 0.06em;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 16px;
-}
-
-.admin-link {
-  color: var(--on-ink-muted);
-  border-bottom: 1px solid var(--on-ink-line);
-  transition: color 0.15s;
-}
-
-.admin-link:hover {
-  color: var(--on-ink-strong);
 }
 
 @media (max-width: 640px) {

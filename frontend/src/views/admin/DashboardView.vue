@@ -1,5 +1,6 @@
 <script setup>
 import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
+import { Timer, TrendCharts, User, View } from '@element-plus/icons-vue'
 import { adminApi } from '../../api/admin'
 import TrafficChart from '../../components/TrafficChart.vue'
 import StateBlock from '../../components/StateBlock.vue'
@@ -48,7 +49,24 @@ const regionData = computed(() => state.regions.map((r) => r.views))
 const realtimeLabels = computed(() => state.realtime.points.map((p) => p.time))
 const realtimeData = computed(() => state.realtime.points.map((p) => p.pv))
 
+const kpis = computed(() => [
+  { label: '今日浏览量', value: state.overview?.today.pv, note: 'PV', icon: View },
+  { label: '今日访客', value: state.overview?.today.uv, note: 'UV', icon: User },
+  { label: `近 ${days.value} 天浏览量`, value: state.overview?.last7.pv, note: 'PV', icon: TrendCharts },
+  { label: '实时在线', value: state.realtime.online, note: '近 30 分钟', icon: Timer, live: true },
+])
+
 const num = (v) => (v ?? 0).toLocaleString('zh-CN')
+
+const deviceMeta = (d) =>
+  ({
+    mobile: { label: '手机', type: 'warning' },
+    tablet: { label: '平板', type: 'info' },
+    desktop: { label: '电脑', type: 'success' },
+  })[d] || { label: '电脑', type: 'info' }
+
+const refHost = (r) =>
+  r.referrer ? r.referrer.replace(/^https?:\/\//, '').split('/')[0] : '直接访问'
 
 async function loadAll() {
   state.loading = true
@@ -97,11 +115,6 @@ onMounted(() => {
   timer = setInterval(refreshRealtime, 30_000)
 })
 onUnmounted(() => clearInterval(timer))
-
-function pickRange(value) {
-  days.value = value
-  loadAll()
-}
 </script>
 
 <template>
@@ -111,18 +124,11 @@ function pickRange(value) {
         <h1>流量总览</h1>
         <p class="sub">页面访问统计，时间按中国时区（Asia/Shanghai）分桶</p>
       </div>
-      <div class="ranges" role="group" aria-label="时间范围">
-        <button
-          v-for="r in rangeOptions"
-          :key="r.value"
-          type="button"
-          class="range"
-          :class="{ on: days === r.value }"
-          @click="pickRange(r.value)"
-        >
+      <el-radio-group v-model="days" class="ranges" aria-label="时间范围" @change="loadAll">
+        <el-radio-button v-for="r in rangeOptions" :key="r.value" :value="r.value">
           {{ r.label }}
-        </button>
-      </div>
+        </el-radio-button>
+      </el-radio-group>
     </header>
 
     <StateBlock
@@ -134,25 +140,13 @@ function pickRange(value) {
     >
       <!-- KPI -->
       <div class="kpis">
-        <div class="kpi">
-          <span class="kpi-label">今日浏览量</span>
-          <span class="num kpi-value">{{ num(state.overview?.today.pv) }}</span>
-          <span class="kpi-note">PV</span>
-        </div>
-        <div class="kpi">
-          <span class="kpi-label">今日访客</span>
-          <span class="num kpi-value">{{ num(state.overview?.today.uv) }}</span>
-          <span class="kpi-note">UV</span>
-        </div>
-        <div class="kpi">
-          <span class="kpi-label">近 {{ days }} 天浏览量</span>
-          <span class="num kpi-value">{{ num(state.overview?.last7.pv) }}</span>
-          <span class="kpi-note">PV</span>
-        </div>
-        <div class="kpi">
-          <span class="kpi-label">实时在线</span>
-          <span class="num kpi-value live">{{ num(state.realtime.online) }}</span>
-          <span class="kpi-note">近 30 分钟</span>
+        <div v-for="k in kpis" :key="k.label" class="kpi">
+          <div class="kpi-top">
+            <span class="kpi-label">{{ k.label }}</span>
+            <el-icon class="kpi-ico" aria-hidden="true"><component :is="k.icon" /></el-icon>
+          </div>
+          <span class="num kpi-value" :class="{ live: k.live }">{{ num(k.value) }}</span>
+          <span class="kpi-note">{{ k.note }}</span>
         </div>
       </div>
 
@@ -162,7 +156,14 @@ function pickRange(value) {
           <h2 id="trend-t">访问趋势</h2>
           <span class="panel-sub">PV / UV 按天</span>
         </div>
-        <TrafficChart type="line" :labels="trendLabels" :series="trendSeries" height="280px" />
+        <TrafficChart
+          v-if="trendLabels.length"
+          type="line"
+          :labels="trendLabels"
+          :series="trendSeries"
+          height="280px"
+        />
+        <el-empty v-else description="暂无趋势数据" :image-size="60" />
       </section>
 
       <div class="grid-2">
@@ -172,12 +173,14 @@ function pickRange(value) {
             <span class="panel-sub">浏览量</span>
           </div>
           <TrafficChart
+            v-if="pageLabels.length"
             type="bar"
             horizontal
             :labels="pageLabels"
             :series="[{ name: '浏览量', data: pageData, color: '#1e3d63' }]"
             height="240px"
           />
+          <el-empty v-else description="暂无页面数据" :image-size="60" />
         </section>
 
         <section class="panel" aria-labelledby="src-t">
@@ -186,12 +189,14 @@ function pickRange(value) {
             <span class="panel-sub">按域名</span>
           </div>
           <TrafficChart
+            v-if="sourceLabels.length"
             type="bar"
             horizontal
             :labels="sourceLabels"
             :series="[{ name: '访问量', data: sourceData, color: '#8c3f4c' }]"
             height="240px"
           />
+          <el-empty v-else description="暂无来源数据" :image-size="60" />
         </section>
       </div>
 
@@ -200,7 +205,14 @@ function pickRange(value) {
           <div class="panel-head">
             <h2 id="dev-t">设备分布</h2>
           </div>
-          <TrafficChart type="pie" :labels="deviceLabels" :series="[{ data: deviceData }]" height="220px" />
+          <TrafficChart
+            v-if="deviceLabels.length"
+            type="pie"
+            :labels="deviceLabels"
+            :series="[{ data: deviceData }]"
+            height="220px"
+          />
+          <el-empty v-else description="暂无设备数据" :image-size="60" />
         </section>
 
         <section class="panel" aria-labelledby="reg-t">
@@ -209,12 +221,14 @@ function pickRange(value) {
             <span class="panel-sub">按省份</span>
           </div>
           <TrafficChart
+            v-if="regionLabels.length"
             type="bar"
             horizontal
             :labels="regionLabels"
             :series="[{ name: '访问量', data: regionData, color: '#1f615c' }]"
             height="220px"
           />
+          <el-empty v-else description="暂无地区数据" :image-size="60" />
         </section>
 
         <section class="panel" aria-labelledby="rt-t">
@@ -223,11 +237,13 @@ function pickRange(value) {
             <span class="panel-sub">每 30 秒刷新</span>
           </div>
           <TrafficChart
+            v-if="realtimeLabels.length"
             type="bar"
             :labels="realtimeLabels"
             :series="[{ name: '浏览量', data: realtimeData, color: '#856220' }]"
             height="220px"
           />
+          <el-empty v-else description="暂无实时数据" :image-size="60" />
         </section>
       </div>
 
@@ -237,33 +253,37 @@ function pickRange(value) {
           <h2 id="recent-t">最近访问</h2>
           <span class="panel-sub">最新 12 条</span>
         </div>
-        <div class="table-wrap">
-          <table class="recent-table">
-            <thead>
-              <tr>
-                <th scope="col">时间</th>
-                <th scope="col">页面</th>
-                <th scope="col">地区</th>
-                <th scope="col">设备</th>
-                <th scope="col">浏览器</th>
-                <th scope="col">来源</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="(r, i) in state.recent" :key="i">
-                <td class="num">{{ r.created_at.slice(5, 16) }}</td>
-                <td>{{ r.title || r.path }}</td>
-                <td>{{ r.province || '—' }}</td>
-                <td>{{ r.device === 'mobile' ? '手机' : r.device === 'tablet' ? '平板' : '电脑' }}</td>
-                <td>{{ r.browser }}</td>
-                <td class="ref">{{ r.referrer ? r.referrer.replace(/^https?:\/\//, '').split('/')[0] : '直接访问' }}</td>
-              </tr>
-              <tr v-if="!state.recent.length">
-                <td colspan="6" class="empty">还没有访问记录，打开站点页面后即可看到</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <el-table
+          :data="state.recent"
+          size="small"
+          class="recent-table"
+          empty-text="还没有访问记录，打开站点页面后即可看到"
+        >
+          <el-table-column label="时间" width="122">
+            <template #default="{ row }">
+              <span class="num time">{{ row.created_at.slice(5, 16) }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="页面" min-width="180" show-overflow-tooltip>
+            <template #default="{ row }">{{ row.title || row.path }}</template>
+          </el-table-column>
+          <el-table-column label="地区" width="96">
+            <template #default="{ row }">{{ row.province || '—' }}</template>
+          </el-table-column>
+          <el-table-column label="设备" width="92">
+            <template #default="{ row }">
+              <el-tag size="small" effect="plain" disable-transitions :type="deviceMeta(row.device).type">
+                {{ deviceMeta(row.device).label }}
+              </el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column prop="browser" label="浏览器" width="112" />
+          <el-table-column label="来源" min-width="170" show-overflow-tooltip>
+            <template #default="{ row }">
+              <span class="ref">{{ refHost(row) }}</span>
+            </template>
+          </el-table-column>
+        </el-table>
       </section>
     </StateBlock>
   </div>
@@ -271,7 +291,7 @@ function pickRange(value) {
 
 <style scoped>
 .dash {
-  max-width: 1180px;
+  width: 100%;
 }
 
 .head {
@@ -299,27 +319,7 @@ h1 {
 }
 
 .ranges {
-  display: flex;
-  gap: 4px;
-}
-
-.range {
-  padding: 5px 13px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--ink-3);
-  font-size: 12.5px;
-  border-radius: 2px;
-  cursor: pointer;
-}
-
-.range:hover {
-  color: var(--ink);
-}
-
-.range.on {
-  border-color: var(--ink);
-  color: var(--ink);
+  padding-bottom: 2px;
 }
 
 .kpis {
@@ -332,17 +332,30 @@ h1 {
 }
 
 .kpi {
-  background: var(--paper-2);
-  padding: 16px 18px;
+  background: var(--admin-surface);
+  padding: 14px 18px 16px;
   display: flex;
   flex-direction: column;
   gap: 2px;
+}
+
+.kpi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
 }
 
 .kpi-label {
   font-size: 11.5px;
   color: var(--ink-4);
   letter-spacing: 0.04em;
+}
+
+.kpi-ico {
+  font-size: 15px;
+  color: var(--line);
 }
 
 .kpi-value {
@@ -363,7 +376,7 @@ h1 {
 }
 
 .panel {
-  background: var(--paper-2);
+  background: var(--admin-surface);
   border: 1px solid var(--line);
   padding: 16px 18px 12px;
   margin-bottom: 20px;
@@ -401,68 +414,21 @@ h1 {
   gap: 20px;
 }
 
-.table-wrap {
-  overflow-x: auto;
-}
-
 .recent-table {
-  width: 100%;
-  border-collapse: collapse;
   font-size: 12.5px;
-  min-width: 620px;
 }
 
-.recent-table th {
-  text-align: left;
-  font-weight: 500;
-  font-size: 11px;
-  color: var(--ink-4);
-  letter-spacing: 0.04em;
-  padding: 8px 10px;
-  border-bottom: 1px solid var(--line);
+.time {
+  font-size: 11.5px;
+  color: var(--ink-3);
   white-space: nowrap;
 }
 
-.recent-table td {
-  padding: 8px 10px;
-  border-bottom: 1px solid var(--line-soft);
-  color: var(--ink-2);
-}
-
-.recent-table tbody tr:hover {
-  background: var(--paper-2);
-}
-
-.recent-table .ref {
+.ref {
   color: var(--ink-4);
-  max-width: 180px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
-.empty {
-  text-align: center !important;
-  color: var(--ink-4) !important;
-  padding: 26px 10px !important;
-}
-
-@media (max-width: 1080px) {
-  .grid-3 {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-@media (max-width: 760px) {
-  .kpis {
-    grid-template-columns: 1fr 1fr;
-  }
-  .grid-2,
-  .grid-3 {
-    grid-template-columns: 1fr;
-  }
-  .kpi-value {
-    font-size: 25px;
-  }
+:deep(.el-empty) {
+  padding: 16px 0;
 }
 </style>

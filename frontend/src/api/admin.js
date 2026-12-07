@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { friendlyHttpMessage } from '../utils/errors'
 
 const TOKEN_KEY = 'di_admin_token'
 
@@ -32,14 +33,21 @@ http.interceptors.response.use(
   (err) => {
     const status = err?.response?.status
     const detail = err?.response?.data?.detail
-    const msg =
-      status === 401
-        ? '令牌无效，请重新输入'
-        : typeof detail === 'string'
-          ? detail
-          : err.message || '请求失败'
+    const technical = /^(Internal Server Error|Not Found|Bad Gateway|Service Unavailable|Gateway Timeout|Unauthorized|Forbidden|Method Not Allowed)$/i
+
+    let msg
+    if (status === 401) {
+      msg = '令牌无效，请重新输入'
+    } else if (!err?.response || typeof detail !== 'string' || !detail || technical.test(detail)) {
+      // 连接失败、5xx 或框架默认英文错误，统一换成友好文案
+      msg = friendlyHttpMessage(err, '请求失败，请稍后重试')
+    } else {
+      msg = detail
+    }
+
     const wrapped = new Error(msg)
     wrapped.status = status
+    wrapped.cause = err
     return Promise.reject(wrapped)
   },
 )

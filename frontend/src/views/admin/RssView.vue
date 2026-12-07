@@ -1,19 +1,33 @@
 <script setup>
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import 'element-plus/es/components/message/style/css'
+import 'element-plus/es/components/message-box/style/css'
+import { Plus, Refresh } from '@element-plus/icons-vue'
 import { adminApi } from '../../api/admin'
 
 const sources = ref([])
 const loading = ref(true)
 const error = ref('')
 const busy = reactive({})
-const notice = ref('')
 
 const form = reactive({ name: '', url: '', category: '综合', max_items: 20 })
 const adding = ref(false)
 const formError = ref('')
 
-const articles = reactive({ loading: true, items: [], total: 0, page: 1, size: 10 })
+const articles = reactive({
+  loading: true,
+  error: '',
+  items: [],
+  total: 0,
+  page: 1,
+  size: 10,
+})
 const filterSource = ref(null)
+
+const filterSourceName = computed(
+  () => sources.value.find((s) => s.id === filterSource.value)?.name || '',
+)
 
 async function loadSources() {
   loading.value = true
@@ -30,6 +44,7 @@ async function loadSources() {
 async function loadArticles(reset = true) {
   if (reset) articles.page = 1
   articles.loading = true
+  articles.error = ''
   try {
     const res = await adminApi.rssArticles({
       page: articles.page,
@@ -39,10 +54,15 @@ async function loadArticles(reset = true) {
     articles.items = reset ? res.items : [...articles.items, ...res.items]
     articles.total = res.total
   } catch (e) {
-    error.value = e.message
+    articles.error = e.message
   } finally {
     articles.loading = false
   }
+}
+
+function loadMore() {
+  articles.page += 1
+  loadArticles(false)
 }
 
 async function addSource() {
@@ -65,7 +85,7 @@ async function addSource() {
     form.url = ''
     form.category = '综合'
     form.max_items = 20
-    notice.value = `已添加「${created.name}」，点「抓取」立即拉取`
+    ElMessage.success(`已添加「${created.name}」，点「抓取」立即拉取`)
   } catch (e) {
     formError.value = e.message
   } finally {
@@ -78,8 +98,9 @@ async function toggle(source) {
   try {
     const updated = await adminApi.updateRss(source.id, { enabled: !source.enabled })
     Object.assign(source, updated)
+    ElMessage.success(`已${updated.enabled ? '启用' : '停用'}「${updated.name}」`)
   } catch (e) {
-    notice.value = e.message
+    ElMessage.error(e.message)
   } finally {
     busy[source.id] = false
   }
@@ -87,14 +108,13 @@ async function toggle(source) {
 
 async function fetchOne(source) {
   busy[source.id] = true
-  notice.value = ''
   try {
     const res = await adminApi.fetchRss(source.id)
-    notice.value = `「${source.name}」新增 ${res.added} 条`
+    ElMessage.success(`「${source.name}」新增 ${res.added} 条`)
     await loadSources()
     if (filterSource.value === source.id) await loadArticles(true)
   } catch (e) {
-    notice.value = e.message
+    ElMessage.error(e.message)
     await loadSources()
   } finally {
     busy[source.id] = false
@@ -103,21 +123,35 @@ async function fetchOne(source) {
 
 async function fetchAll() {
   busy.all = true
-  notice.value = '正在抓取全部源…'
   try {
     const res = await adminApi.fetchAllRss()
-    notice.value = res.ok ? `全部源抓取完成，新增 ${res.count} 条` : `抓取失败：${res.error}`
+    if (res.ok) ElMessage.success(`全部源抓取完成，新增 ${res.count} 条`)
+    else ElMessage.error(`抓取失败：${res.error || '未知原因'}`)
     await loadSources()
     await loadArticles(true)
   } catch (e) {
-    notice.value = e.message
+    ElMessage.error(e.message)
   } finally {
     busy.all = false
   }
 }
 
 async function removeSource(source) {
-  if (!window.confirm(`删除 RSS 源「${source.name}」？已抓取的文章会保留。`)) return
+  try {
+    await ElMessageBox.confirm(
+      `删除 RSS 源「${source.name}」？已抓取的文章会保留。`,
+      '删除订阅源',
+      {
+        type: 'warning',
+        confirmButtonText: '删除',
+        cancelButtonText: '取消',
+        confirmButtonClass: 'el-button--danger',
+      },
+    )
+  } catch {
+    return
+  }
+
   busy[source.id] = true
   try {
     await adminApi.deleteRss(source.id)
@@ -126,9 +160,9 @@ async function removeSource(source) {
       filterSource.value = null
       await loadArticles(true)
     }
-    notice.value = '已删除'
+    ElMessage.success('已删除')
   } catch (e) {
-    notice.value = e.message
+    ElMessage.error(e.message)
   } finally {
     busy[source.id] = false
   }
@@ -139,15 +173,37 @@ function viewSource(id) {
   loadArticles(true)
 }
 
+function clearFilter() {
+  filterSource.value = null
+  loadArticles(true)
+}
+
 async function removeArticle(article) {
-  if (!window.confirm('删除这条文章？')) return
+  try {
+    await ElMessageBox.confirm('删除这条文章？', '删除文章', {
+      type: 'warning',
+      confirmButtonText: '删除',
+      cancelButtonText: '取消',
+      confirmButtonClass: 'el-button--danger',
+    })
+  } catch {
+    return
+  }
+
   try {
     await adminApi.deleteRssArticle(article.id)
     articles.items = articles.items.filter((a) => a.id !== article.id)
     articles.total = Math.max(0, articles.total - 1)
+    ElMessage.success('已删除')
   } catch (e) {
-    notice.value = e.message
+    ElMessage.error(e.message)
   }
+}
+
+function statusMeta(source) {
+  if (!source.last_status) return { type: 'info', label: '未抓取' }
+  if (source.last_status.startsWith('失败')) return { type: 'danger', label: '失败' }
+  return { type: 'success', label: '正常' }
 }
 
 const fmtTime = (s) => (s ? s.replace('T', ' ').slice(0, 16) : '—')
@@ -165,12 +221,19 @@ onMounted(async () => {
         <h1>RSS 配置</h1>
         <p class="sub">添加信息源后，后端每 20 分钟自动抓取一次；也可手动触发。</p>
       </div>
-      <button type="button" class="primary" :disabled="busy.all" @click="fetchAll">
+      <el-button type="primary" :icon="Refresh" :loading="busy.all" @click="fetchAll">
         {{ busy.all ? '抓取中…' : '抓取全部源' }}
-      </button>
+      </el-button>
     </header>
 
-    <p v-if="notice" class="notice" role="status">{{ notice }}</p>
+    <el-alert
+      v-if="error"
+      :title="error"
+      type="error"
+      show-icon
+      :closable="false"
+      class="page-alert"
+    />
 
     <!-- 新增 -->
     <section class="panel">
@@ -178,33 +241,35 @@ onMounted(async () => {
         <h2>添加订阅源</h2>
         <span class="panel-sub">支持 RSS 2.0 与 Atom</span>
       </div>
-      <form class="add-form" @submit.prevent="addSource">
-        <label class="field">
-          <span>名称</span>
-          <input v-model="form.name" type="text" placeholder="如 少数派" maxlength="64" />
-        </label>
-        <label class="field grow">
-          <span>RSS 地址</span>
-          <input
-            v-model="form.url"
-            type="url"
-            placeholder="https://example.com/feed"
-            maxlength="512"
-          />
-        </label>
-        <label class="field narrow">
-          <span>分类</span>
-          <input v-model="form.category" type="text" placeholder="综合" maxlength="32" />
-        </label>
-        <label class="field narrow">
-          <span>每次条数</span>
-          <input v-model.number="form.max_items" type="number" min="1" max="100" />
-        </label>
-        <button type="submit" class="add-btn" :disabled="adding">
-          {{ adding ? '添加中…' : '添加' }}
-        </button>
-      </form>
-      <p v-if="formError" class="form-err" role="alert">{{ formError }}</p>
+
+      <el-form :model="form" label-position="top" class="add-form" @submit.prevent="addSource">
+        <el-form-item label="名称">
+          <el-input v-model="form.name" placeholder="如 少数派" maxlength="64" />
+        </el-form-item>
+        <el-form-item label="RSS 地址" class="grow">
+          <el-input v-model="form.url" placeholder="https://example.com/feed" maxlength="512" />
+        </el-form-item>
+        <el-form-item label="分类">
+          <el-input v-model="form.category" placeholder="综合" maxlength="32" />
+        </el-form-item>
+        <el-form-item label="每次条数">
+          <el-input-number v-model="form.max_items" :min="1" :max="100" controls-position="right" />
+        </el-form-item>
+        <div class="form-action">
+          <el-button type="primary" native-type="submit" :icon="Plus" :loading="adding">
+            {{ adding ? '添加中…' : '添加' }}
+          </el-button>
+        </div>
+      </el-form>
+
+      <el-alert
+        v-if="formError"
+        :title="formError"
+        type="error"
+        show-icon
+        :closable="false"
+        class="form-err"
+      />
     </section>
 
     <!-- 源列表 -->
@@ -214,97 +279,147 @@ onMounted(async () => {
         <span class="panel-sub">{{ sources.length }} 个</span>
       </div>
 
-      <p v-if="error" class="form-err" role="alert">{{ error }}</p>
-      <p v-else-if="loading" class="loading">加载中…</p>
+      <el-skeleton v-if="loading" :rows="4" animated />
 
-      <div v-else class="table-wrap">
-        <table class="src-table">
-          <thead>
-            <tr>
-              <th scope="col">名称</th>
-              <th scope="col">地址</th>
-              <th scope="col">分类</th>
-              <th scope="col">状态</th>
-              <th scope="col">上次抓取</th>
-              <th scope="col">操作</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="s in sources" :key="s.id" :class="{ off: !s.enabled }">
-              <td class="name">{{ s.name }}</td>
-              <td class="url" :title="s.url">{{ s.url }}</td>
-              <td>{{ s.category }}</td>
-              <td>
-                <span class="status" :class="s.last_status.startsWith('失败') ? 'bad' : s.last_status ? 'ok' : ''">
-                  {{ s.last_status || '未抓取' }}
-                </span>
-                <span v-if="s.last_count" class="cnt num">+{{ s.last_count }}</span>
-              </td>
-              <td class="num time">{{ fmtTime(s.last_fetched_at) }}</td>
-              <td class="ops">
-                <button type="button" :disabled="busy[s.id]" @click="fetchOne(s)">
-                  {{ busy[s.id] ? '…' : '抓取' }}
-                </button>
-                <button type="button" @click="toggle(s)">{{ s.enabled ? '停用' : '启用' }}</button>
-                <button type="button" @click="viewSource(s.id)">
-                  {{ filterSource === s.id ? '取消筛选' : '文章' }}
-                </button>
-                <button type="button" class="danger" @click="removeSource(s)">删除</button>
-              </td>
-            </tr>
-            <tr v-if="!sources.length">
-              <td colspan="6" class="empty">还没有订阅源，用上方表单添加一个</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <el-table
+        v-else
+        :data="sources"
+        size="small"
+        class="src-table"
+        empty-text="还没有订阅源，用上方表单添加一个"
+      >
+        <el-table-column label="启用" width="62" align="center">
+          <template #default="{ row }">
+            <el-switch
+              :model-value="row.enabled"
+              :loading="busy[row.id]"
+              :aria-label="`${row.name} 启用`"
+              @change="toggle(row)"
+            />
+          </template>
+        </el-table-column>
+
+        <el-table-column label="名称" min-width="128">
+          <template #default="{ row }">
+            <span class="name">{{ row.name }}</span>
+            <el-tag v-if="!row.enabled" size="small" type="info" effect="plain" disable-transitions class="off-tag">
+              停用
+            </el-tag>
+          </template>
+        </el-table-column>
+
+        <el-table-column label="地址" min-width="230" show-overflow-tooltip>
+          <template #default="{ row }">
+            <span class="url">{{ row.url }}</span>
+          </template>
+        </el-table-column>
+
+        <el-table-column prop="category" label="分类" width="86" />
+
+        <el-table-column label="状态" width="140">
+          <template #default="{ row }">
+            <el-tooltip
+              v-if="statusMeta(row).type === 'danger'"
+              :content="row.last_status"
+              placement="top"
+            >
+              <el-tag size="small" type="danger" effect="plain" disable-transitions>失败</el-tag>
+            </el-tooltip>
+            <el-tag v-else size="small" :type="statusMeta(row).type" effect="plain" disable-transitions>
+              {{ statusMeta(row).label }}
+            </el-tag>
+            <span v-if="row.last_count" class="cnt num">+{{ row.last_count }}</span>
+          </template>
+        </el-table-column>
+
+        <el-table-column label="上次抓取" width="146">
+          <template #default="{ row }">
+            <span class="num time">{{ fmtTime(row.last_fetched_at) }}</span>
+          </template>
+        </el-table-column>
+
+        <el-table-column label="操作" width="186" align="right">
+          <template #default="{ row }">
+            <el-button
+              link
+              type="primary"
+              size="small"
+              :loading="busy[row.id]"
+              @click="fetchOne(row)"
+            >
+              抓取
+            </el-button>
+            <el-button link size="small" @click="viewSource(row.id)">
+              {{ filterSource === row.id ? '取消筛选' : '文章' }}
+            </el-button>
+            <el-button link type="danger" size="small" @click="removeSource(row)">
+              删除
+            </el-button>
+          </template>
+        </el-table-column>
+      </el-table>
     </section>
 
     <!-- 文章 -->
     <section class="panel">
       <div class="panel-head">
         <h2>已抓取文章</h2>
-        <span class="panel-sub">
-          {{ articles.total }} 条
-          <template v-if="filterSource">· 已筛选来源</template>
-        </span>
-        <button v-if="filterSource" type="button" class="clear" @click="viewSource(filterSource)">
-          清除筛选
-        </button>
+        <span class="panel-sub">{{ articles.total }} 条</span>
+        <el-tag
+          v-if="filterSource"
+          size="small"
+          type="info"
+          effect="plain"
+          disable-transitions
+          closable
+          class="filter-tag"
+          @close="clearFilter"
+        >
+          来源：{{ filterSourceName || '已筛选' }}
+        </el-tag>
       </div>
 
-      <p v-if="articles.loading && !articles.items.length" class="loading">加载中…</p>
+      <el-alert
+        v-if="articles.error"
+        :title="articles.error"
+        type="error"
+        show-icon
+        :closable="false"
+      />
+      <el-skeleton v-else-if="articles.loading && !articles.items.length" :rows="5" animated />
+      <el-empty v-else-if="!articles.items.length" description="暂无文章" :image-size="70" />
 
-      <ul v-else class="art-list">
-        <li v-for="a in articles.items" :key="a.id" class="art">
-          <div class="art-main">
-            <a :href="a.link" target="_blank" rel="noopener noreferrer" class="art-title">
-              {{ a.title }}
-            </a>
-            <p v-if="a.summary" class="art-summary">{{ a.summary }}</p>
-            <p class="art-meta">
-              <span class="src">{{ a.source_name }}</span>
-              <span>{{ a.category }}</span>
-              <span class="num">{{ fmtTime(a.published_at) }}</span>
-            </p>
-          </div>
-          <button type="button" class="art-del" title="删除" @click="removeArticle(a)">删除</button>
-        </li>
-        <li v-if="!articles.items.length" class="empty">暂无文章</li>
-      </ul>
+      <template v-else>
+        <ul class="art-list">
+          <li v-for="a in articles.items" :key="a.id" class="art">
+            <div class="art-main">
+              <a :href="a.link" target="_blank" rel="noopener noreferrer" class="art-title">
+                {{ a.title }}
+              </a>
+              <p v-if="a.summary" class="art-summary">{{ a.summary }}</p>
+              <p class="art-meta">
+                <el-tag size="small" effect="plain" disable-transitions>{{ a.source_name }}</el-tag>
+                <el-tag size="small" type="info" effect="plain" disable-transitions>{{ a.category }}</el-tag>
+                <span class="num">{{ fmtTime(a.published_at) }}</span>
+              </p>
+            </div>
+            <el-button link type="danger" size="small" @click="removeArticle(a)">删除</el-button>
+          </li>
+        </ul>
 
-      <div v-if="articles.items.length < articles.total" class="more-wrap">
-        <button type="button" class="more" :disabled="articles.loading" @click="articles.page++; loadArticles(false)">
-          {{ articles.loading ? '加载中…' : '加载更多' }}
-        </button>
-      </div>
+        <div v-if="articles.items.length < articles.total" class="more-wrap">
+          <el-button :loading="articles.loading" @click="loadMore">
+            {{ articles.loading ? '加载中…' : '加载更多' }}
+          </el-button>
+        </div>
+      </template>
     </section>
   </div>
 </template>
 
 <style scoped>
 .rss {
-  max-width: 1180px;
+  width: 100%;
 }
 
 .head {
@@ -331,32 +446,12 @@ h1 {
   color: var(--ink-4);
 }
 
-.primary {
-  padding: 9px 20px;
-  border: 1px solid var(--ink);
-  background: var(--ink);
-  color: var(--paper-2);
-  border-radius: var(--radius);
-  font-size: 13px;
-  cursor: pointer;
-}
-
-.primary:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-
-.notice {
-  margin: 0 0 16px;
-  padding: 10px 14px;
-  background: var(--tint-info);
-  border-left: 2px solid var(--oil);
-  font-size: 12.5px;
-  color: var(--ink-2);
+.page-alert {
+  margin-bottom: 16px;
 }
 
 .panel {
-  background: var(--paper-2);
+  background: var(--admin-surface);
   border: 1px solid var(--line);
   padding: 16px 18px;
   margin-bottom: 20px;
@@ -381,146 +476,60 @@ h1 {
   color: var(--ink-4);
 }
 
-.clear {
+.filter-tag {
   margin-left: auto;
-  border: 0;
-  background: transparent;
-  color: var(--ink-3);
-  font-size: 11.5px;
-  cursor: pointer;
-  border-bottom: 1px solid var(--line);
-  padding: 0;
+  align-self: center;
 }
 
+/* 新增表单 */
 .add-form {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: flex-end;
+  display: grid;
+  grid-template-columns: 130px minmax(220px, 1fr) 110px 110px 92px;
+  gap: 0 14px;
+  align-items: end;
 }
 
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 120px;
+.add-form :deep(.el-form-item) {
+  margin-bottom: 0;
 }
 
-.field.grow {
-  flex: 1;
-  min-width: 240px;
-}
-
-.field.narrow {
-  width: 96px;
-}
-
-.field span {
+.add-form :deep(.el-form-item__label) {
   font-size: 11px;
+  line-height: 1.4;
   color: var(--ink-4);
+  padding-bottom: 5px;
 }
 
-.field input {
-  padding: 8px 10px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--paper-2);
-  font-size: 13px;
-  color: var(--ink);
+.add-form :deep(.el-input-number) {
   width: 100%;
 }
 
-.add-btn {
-  padding: 8px 20px;
-  border: 1px solid var(--ink);
-  background: transparent;
-  color: var(--ink);
-  border-radius: var(--radius);
-  font-size: 13px;
-  cursor: pointer;
-  height: 34px;
-}
-
-.add-btn:hover:not(:disabled) {
-  background: var(--ink);
-  color: var(--paper-2);
-}
-
-.add-btn:disabled {
-  opacity: 0.5;
-  cursor: default;
+.form-action {
+  padding-bottom: 1px;
 }
 
 .form-err {
-  margin: 10px 0 0;
-  font-size: 12px;
-  color: var(--up);
+  margin-top: 12px;
 }
 
-.loading {
-  margin: 0;
-  padding: 20px 0;
-  font-size: 12.5px;
-  color: var(--ink-4);
-}
-
-.table-wrap {
-  overflow-x: auto;
-}
-
+/* 表格 */
 .src-table {
-  width: 100%;
-  border-collapse: collapse;
   font-size: 12.5px;
-  min-width: 720px;
-}
-
-.src-table th {
-  text-align: left;
-  font-weight: 500;
-  font-size: 11px;
-  color: var(--ink-4);
-  padding: 8px 10px;
-  border-bottom: 1px solid var(--line);
-  white-space: nowrap;
-}
-
-.src-table td {
-  padding: 9px 10px;
-  border-bottom: 1px solid var(--line-soft);
-  vertical-align: middle;
-}
-
-.src-table tr.off td {
-  opacity: 0.55;
 }
 
 .name {
   font-weight: 600;
-  white-space: nowrap;
+  color: var(--ink);
+}
+
+.off-tag {
+  margin-left: 6px;
 }
 
 .url {
-  max-width: 240px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--ink-3);
   font-family: var(--font-num);
   font-size: 11.5px;
-}
-
-.status {
-  font-size: 11.5px;
-  color: var(--ink-4);
-}
-
-.status.ok {
-  color: var(--down);
-}
-
-.status.bad {
-  color: var(--up);
+  color: var(--ink-3);
 }
 
 .cnt {
@@ -535,41 +544,7 @@ h1 {
   white-space: nowrap;
 }
 
-.ops {
-  white-space: nowrap;
-}
-
-.ops button {
-  margin-right: 4px;
-  padding: 4px 9px;
-  border: 1px solid var(--line);
-  background: transparent;
-  color: var(--ink-2);
-  border-radius: 2px;
-  font-size: 11.5px;
-  cursor: pointer;
-}
-
-.ops button:hover:not(:disabled) {
-  border-color: var(--ink);
-}
-
-.ops button.danger:hover {
-  border-color: var(--up);
-  color: var(--up);
-}
-
-.ops button:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.empty {
-  text-align: center !important;
-  color: var(--ink-4) !important;
-  padding: 24px 10px !important;
-}
-
+/* 文章 */
 .art-list {
   list-style: none;
   margin: 0;
@@ -619,31 +594,11 @@ h1 {
 
 .art-meta {
   display: flex;
-  gap: 12px;
-  margin: 6px 0 0;
+  align-items: center;
+  gap: 8px;
+  margin: 7px 0 0;
   font-size: 11px;
   color: var(--ink-4);
-}
-
-.art-meta .src {
-  color: var(--flash);
-}
-
-.art-del {
-  flex: none;
-  align-self: flex-start;
-  padding: 4px 9px;
-  border: 1px solid var(--line);
-  background: transparent;
-  color: var(--ink-3);
-  border-radius: 2px;
-  font-size: 11.5px;
-  cursor: pointer;
-}
-
-.art-del:hover {
-  border-color: var(--up);
-  color: var(--up);
 }
 
 .more-wrap {
@@ -652,30 +607,11 @@ h1 {
   padding-top: 14px;
 }
 
-.more {
-  padding: 8px 24px;
-  border: 1px solid var(--ink);
-  background: transparent;
-  color: var(--ink);
-  border-radius: var(--radius);
-  font-size: 12.5px;
-  cursor: pointer;
+:deep(.el-empty) {
+  padding: 14px 0;
 }
 
-.more:hover:not(:disabled) {
-  background: var(--ink);
-  color: var(--paper-2);
-}
-
-@media (max-width: 700px) {
-  .field.grow,
-  .field.narrow,
-  .field {
-    width: 100%;
-    min-width: 0;
-  }
-  .add-btn {
-    width: 100%;
-  }
+:deep(.el-skeleton) {
+  padding: 6px 0;
 }
 </style>

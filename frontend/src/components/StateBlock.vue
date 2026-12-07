@@ -1,5 +1,8 @@
 <script setup>
-defineProps({
+import { computed } from 'vue'
+import { readableErrorText } from '../utils/errors'
+
+const props = defineProps({
   loading: { type: Boolean, default: false },
   error: { type: String, default: '' },
   empty: { type: Boolean, default: false },
@@ -7,6 +10,9 @@ defineProps({
   rows: { type: Number, default: 4 },
 })
 defineEmits(['retry'])
+
+// 兜底：任何技术性错误文案都不直接展示给用户
+const errorText = computed(() => readableErrorText(props.error))
 </script>
 
 <template>
@@ -16,7 +22,7 @@ defineEmits(['retry'])
 
   <div v-else-if="error" class="state error" role="alert">
     <p class="title">数据没能取到</p>
-    <p class="desc">{{ error }}</p>
+    <p class="desc">{{ errorText }}</p>
     <button type="button" class="retry" @click="$emit('retry')">重新加载</button>
   </div>
 

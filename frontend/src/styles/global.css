@@ -1,5 +1,108 @@
 @import './tokens.css';
 
+/* ---------- Element Plus · 管理端报墨主题 ---------- */
+body.admin-console {
+  /* 管理端专属表面色：纯白工作台 */
+  --admin-bg: #ffffff;
+  --admin-surface: #ffffff;
+  --admin-subtle: #f6f7f4;
+  --admin-hover: #f4f5f1;
+  --admin-active: #eef0ea;
+
+  --el-color-primary: #12161b;
+  --el-color-primary-light-3: #3a4148;
+  --el-color-primary-light-5: #5c636a;
+  --el-color-primary-light-7: #8b9197;
+  --el-color-primary-light-8: #b6babf;
+  --el-color-primary-light-9: #e9eae7;
+  --el-color-primary-dark-2: #000000;
+  --el-color-success: #1f6b4a;
+  --el-color-success-light-3: #4d8a6d;
+  --el-color-success-light-5: #8fb6a3;
+  --el-color-success-light-7: #c3d8ce;
+  --el-color-success-light-8: #d6e5de;
+  --el-color-success-light-9: #e6efe9;
+  --el-color-success-dark-2: #18543a;
+  --el-color-danger: #b23a22;
+  --el-color-danger-light-3: #c76a56;
+  --el-color-danger-light-5: #d99a8c;
+  --el-color-danger-light-7: #e8c4bc;
+  --el-color-danger-light-8: #efd5cf;
+  --el-color-danger-light-9: #f8e8e4;
+  --el-color-danger-dark-2: #8e2e1b;
+  --el-color-warning: #856220;
+  --el-color-warning-light-3: #a98553;
+  --el-color-warning-light-5: #c3a986;
+  --el-color-warning-light-7: #dbcbb5;
+  --el-color-warning-light-8: #e7dbca;
+  --el-color-warning-light-9: #f5efe2;
+  --el-color-warning-dark-2: #6a4e1a;
+  --el-color-info: #666f76;
+  --el-color-info-light-3: #8b9298;
+  --el-color-info-light-5: #b0b4b8;
+  --el-color-info-light-7: #d1d3d5;
+  --el-color-info-light-8: #dfdfe0;
+  --el-color-info-light-9: #eceee8;
+  --el-color-info-dark-2: #51585e;
+
+  --el-font-family: var(--font-body);
+  --el-font-size-base: 13px;
+  --el-border-radius-base: 3px;
+  --el-border-radius-small: 2px;
+  --el-border-color: #d8dbd2;
+  --el-border-color-light: #e6e8e1;
+  --el-border-color-lighter: #eceee8;
+  --el-border-color-extra-light: #f1f2ec;
+  --el-text-color-primary: #12161b;
+  --el-text-color-regular: #4d575f;
+  --el-text-color-secondary: #666f76;
+  --el-text-color-placeholder: #8a948f;
+  --el-text-color-disabled: #a6ada7;
+  --el-fill-color: #f4f5f1;
+  --el-fill-color-light: #f6f7f4;
+  --el-fill-color-lighter: #fafbf8;
+  --el-fill-color-blank: #ffffff;
+  --el-bg-color: #ffffff;
+  --el-bg-color-page: #ffffff;
+  --el-bg-color-overlay: #ffffff;
+  --el-disabled-bg-color: #f4f5f1;
+  --el-mask-color: rgba(18, 22, 27, 0.36);
+  --el-box-shadow-light: 0 4px 18px rgba(21, 25, 30, 0.08);
+
+  /* 表格 */
+  --el-table-bg-color: transparent;
+  --el-table-tr-bg-color: transparent;
+  --el-table-header-bg-color: #f6f7f4;
+  --el-table-row-hover-bg-color: #f7f8f5;
+  --el-table-border-color: #e8eae3;
+  --el-table-text-color: #232b33;
+  --el-table-header-text-color: #4d575f;
+  --el-table-expanded-cell-bg-color: #ffffff;
+}
+
+body.admin-console .el-table th.el-table__cell {
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+body.admin-console .el-table .cell {
+  line-height: 1.5;
+}
+
+body.admin-console .el-button {
+  letter-spacing: 0.03em;
+}
+
+body.admin-console .el-alert {
+  padding: 10px 14px;
+  border-radius: 2px;
+}
+
+body.admin-console .el-alert__title {
+  font-size: 12.5px;
+}
+
+
 *,
 *::before,
 *::after {
