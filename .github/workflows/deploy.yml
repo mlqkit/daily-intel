@@ -78,6 +78,7 @@ jobs:
           script_stop: true
           script: |
             cd "${{ secrets.DEPLOY_PATH }}"
+            git pull --ff-only
             # 若 GHCR 包为私有：用本次运行的 token 登录后拉取（公开包可删掉下一行）
             echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
             docker compose pull
