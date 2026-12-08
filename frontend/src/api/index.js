@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { wrapHttpError } from '../utils/errors'
 
 const http = axios.create({
   baseURL: '/api',
@@ -7,10 +8,7 @@ const http = axios.create({
 
 http.interceptors.response.use(
   (res) => res.data,
-  (err) => {
-    const msg = err?.response?.data?.detail || err.message || '请求失败'
-    return Promise.reject(new Error(typeof msg === 'string' ? msg : '请求失败'))
-  },
+  (err) => Promise.reject(wrapHttpError(err)),
 )
 
 export const api = {

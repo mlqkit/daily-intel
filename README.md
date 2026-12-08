@@ -1,6 +1,6 @@
 # 情报台 · Daily Intel
 
-> 情报快讯、羊毛福利、今日黄金、各地油价四合一的门户站，带管理端。前后端分离，响应式适配桌面与手机。
+> 情报快讯、羊毛福利、今日黄金、各地油价四合一的门户站，带管理端。前后端分离，用户端响应式适配桌面与手机，管理端为桌面工作台（不做响应式）。
 
 ![Vue 3](https://img.shields.io/badge/Vue-3-42b883?logo=vuedotjs&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.116-009688?logo=fastapi&logoColor=white)

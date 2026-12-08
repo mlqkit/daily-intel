@@ -1,10 +1,12 @@
 <script setup>
 import { onMounted, reactive, ref } from 'vue'
+import { ElMessage } from 'element-plus'
+import 'element-plus/es/components/message/style/css'
+import { Refresh, VideoPlay } from '@element-plus/icons-vue'
 import { adminApi } from '../../api/admin'
 
 const state = reactive({ loading: true, error: '', health: null })
 const busy = ref('')
-const notice = ref('')
 
 const TASKS = [
   { key: 'flash', label: '情报快讯', desc: '新浪财经 7×24' },
@@ -39,16 +41,15 @@ async function load() {
 }
 
 async function collect(task) {
+  const meta = TASKS.find((t) => t.key === task)
   busy.value = task
-  notice.value = ''
   try {
     const res = await adminApi.collect(task)
-    notice.value = res.ok
-      ? `「${task}」采集完成，${res.count} 条`
-      : `「${task}」失败：${res.error}`
+    if (res.ok) ElMessage.success(`「${meta?.label || task}」采集完成，${res.count} 条`)
+    else ElMessage.error(`「${meta?.label || task}」失败：${res.error || '未知原因'}`)
     await load()
   } catch (e) {
-    notice.value = e.message
+    ElMessage.error(e.message)
   } finally {
     busy.value = ''
   }
@@ -64,33 +65,35 @@ onMounted(load)
         <h1>系统状态</h1>
         <p class="sub">数据量、时区与采集任务</p>
       </div>
-      <button type="button" class="refresh" :disabled="state.loading" @click="load">
+      <el-button :icon="Refresh" :loading="state.loading" @click="load">
         {{ state.loading ? '刷新中…' : '刷新' }}
-      </button>
+      </el-button>
     </header>
 
-    <p v-if="state.error" class="err" role="alert">{{ state.error }}</p>
-    <p v-if="notice" class="notice" role="status">{{ notice }}</p>
+    <el-alert
+      v-if="state.error"
+      :title="state.error"
+      type="error"
+      show-icon
+      :closable="false"
+      class="page-alert"
+    />
 
-    <template v-if="state.health">
-      <div class="info-grid">
-        <div class="info">
-          <span class="info-label">服务状态</span>
-          <span class="info-value ok">运行中</span>
-        </div>
-        <div class="info">
-          <span class="info-label">数据库</span>
-          <span class="info-value">{{ state.health.db }}</span>
-        </div>
-        <div class="info">
-          <span class="info-label">时区配置</span>
-          <span class="info-value mono">{{ state.health.timezone }}</span>
-        </div>
-        <div class="info">
-          <span class="info-label">服务器时间</span>
-          <span class="info-value mono">{{ state.health.server_time }}</span>
-        </div>
-      </div>
+    <el-skeleton v-if="state.loading && !state.health" :rows="6" animated />
+
+    <template v-else-if="state.health">
+      <el-descriptions :column="4" border class="info-desc">
+        <el-descriptions-item label="服务状态">
+          <el-tag type="success" effect="plain" size="small" disable-transitions>运行中</el-tag>
+        </el-descriptions-item>
+        <el-descriptions-item label="数据库">{{ state.health.db }}</el-descriptions-item>
+        <el-descriptions-item label="时区配置">
+          <span class="num">{{ state.health.timezone }}</span>
+        </el-descriptions-item>
+        <el-descriptions-item label="服务器时间">
+          <span class="num">{{ state.health.server_time }}</span>
+        </el-descriptions-item>
+      </el-descriptions>
 
       <section class="panel">
         <div class="panel-head">
@@ -99,8 +102,11 @@ onMounted(load)
         </div>
         <div class="counts">
           <div v-for="(v, k) in state.health.counts" :key="k" class="count">
-            <span class="num count-value">{{ v.toLocaleString('zh-CN') }}</span>
-            <span class="count-label">{{ COUNT_LABELS[k] || k }}</span>
+            <el-statistic :value="Number(v)" group-separator=",">
+              <template #title>
+                <span class="count-label">{{ COUNT_LABELS[k] || k }}</span>
+              </template>
+            </el-statistic>
           </div>
         </div>
       </section>
@@ -116,199 +122,164 @@ onMounted(load)
               <span class="task-label">{{ t.label }}</span>
               <span class="task-desc">{{ t.desc }}</span>
             </div>
-            <button
-              type="button"
-              class="task-btn"
-              :disabled="Boolean(busy)"
+            <el-button
+              :icon="VideoPlay"
+              :loading="busy === t.key"
+              :disabled="Boolean(busy) && busy !== t.key"
               @click="collect(t.key)"
             >
               {{ busy === t.key ? '执行中…' : '立即采集' }}
-            </button>
+            </el-button>
           </div>
         </div>
       </section>
 
-      <section class="panel note-panel">
-        <div class="panel-head">
-          <h2>部署提示</h2>
-        </div>
+      <el-alert type="info" :closable="false" show-icon class="tips-alert">
+        <template #title>部署提示</template>
         <ul class="tips">
           <li>
             部署在国外服务器时，所有入库与统计时间仍按
             <code>{{ state.health.timezone }}</code> 计算，在 <code>backend/.env</code> 的
             <code>TZ_NAME</code> 调整。
           </li>
-          <li>反向代理需透传真实 IP（<code>X-Forwarded-For</code>），否则油价定位与地区统计会全部落到默认省份。</li>
+          <li>
+            反向代理需透传真实 IP（<code>X-Forwarded-For</code>），否则油价定位与地区统计会全部落到默认省份。
+          </li>
           <li>管理端令牌在 <code>ADMIN_TOKEN</code> 配置，上线前务必修改默认值。</li>
         </ul>
-      </section>
+      </el-alert>
     </template>
   </div>
 </template>
 
 <style scoped>
 .sys {
-  max-width: 1180px;
+  width: 100%;
 }
 
 .head {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 20px;
+  gap: var(--space-5);
   border-bottom: 2px solid var(--ink);
-  padding-bottom: 14px;
-  margin-bottom: 20px;
+  padding-bottom: var(--space-3);
+  margin-bottom: var(--space-5);
+  flex-wrap: wrap;
 }
 
 h1 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 26px;
+  font-size: var(--text-2xl);
   letter-spacing: 0.05em;
 }
 
 .sub {
-  margin: 5px 0 0;
-  font-size: 12px;
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
   color: var(--ink-4);
 }
 
-.refresh {
-  padding: 7px 18px;
-  border: 1px solid var(--ink);
-  background: transparent;
+.page-alert {
+  margin-bottom: var(--space-4);
+}
+
+.info-desc {
+  margin-bottom: var(--space-5);
+}
+
+.info-desc :deep(.el-descriptions__label) {
+  width: 88px;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--ink-4);
+  background: var(--admin-subtle);
+}
+
+.info-desc :deep(.el-descriptions__content) {
   color: var(--ink);
-  border-radius: var(--radius);
-  font-size: 12.5px;
-  cursor: pointer;
+  font-size: var(--text-sm);
 }
 
-.refresh:hover:not(:disabled) {
-  background: var(--ink);
-  color: var(--paper-2);
-}
-
-.err {
-  margin: 0 0 16px;
-  padding: 10px 14px;
-  background: var(--tint-error);
-  border-left: 2px solid var(--up);
-  font-size: 12.5px;
-  color: var(--up);
-}
-
-.notice {
-  margin: 0 0 16px;
-  padding: 10px 14px;
-  background: var(--tint-info);
-  border-left: 2px solid var(--oil);
-  font-size: 12.5px;
-  color: var(--ink-2);
-}
-
-.info-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1px;
-  background: var(--line);
-  border: 1px solid var(--line);
-  margin-bottom: 20px;
-}
-
-.info {
-  background: var(--paper-2);
-  padding: 14px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.info-label {
-  font-size: 11px;
-  color: var(--ink-4);
-  letter-spacing: 0.04em;
-}
-
-.info-value {
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.info-value.ok {
-  color: var(--down);
-}
-
-.info-value.mono {
-  font-family: var(--font-num);
-  font-size: 14px;
+.info-desc :deep(.el-descriptions__cell) {
+  padding: var(--space-2) var(--space-3);
 }
 
 .panel {
-  background: var(--paper-2);
+  background: var(--admin-surface);
   border: 1px solid var(--line);
-  padding: 16px 18px;
-  margin-bottom: 20px;
+  padding: var(--space-4);
+  margin-bottom: var(--space-5);
 }
 
 .panel-head {
   display: flex;
   align-items: baseline;
-  gap: 10px;
-  margin-bottom: 14px;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
 }
 
 .panel-head h2 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 15px;
+  font-size: var(--text-md);
   letter-spacing: 0.06em;
 }
 
 .panel-sub {
-  font-size: 11px;
+  font-size: var(--text-xs);
   color: var(--ink-4);
 }
 
 .counts {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
   gap: 1px;
   background: var(--line-soft);
   border: 1px solid var(--line-soft);
 }
 
 .count {
-  background: var(--paper-2);
-  padding: 12px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  background: var(--admin-surface);
+  padding: var(--space-3);
 }
 
-.count-value {
-  font-size: 21px;
+.count :deep(.el-statistic__head) {
+  margin-bottom: 2px;
+}
+
+.count :deep(.el-statistic__number) {
+  font-family: var(--font-num);
+  font-size: var(--text-2xl);
   font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.01em;
 }
 
 .count-label {
-  font-size: 11px;
+  font-size: var(--text-xs);
   color: var(--ink-4);
 }
 
 .tasks {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--space-2);
 }
 
 .task {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 11px 14px;
+  gap: var(--space-3);
+  padding: var(--space-3);
   border: 1px solid var(--line-soft);
+  transition: border-color 0.2s;
+}
+
+.task:hover {
+  border-color: var(--ink-4);
 }
 
 .task-info {
@@ -319,61 +290,40 @@ h1 {
 }
 
 .task-label {
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .task-desc {
-  font-size: 11px;
+  font-size: var(--text-xs);
   color: var(--ink-4);
 }
 
-.task-btn {
+.task :deep(.el-button) {
   flex: none;
-  padding: 5px 12px;
-  border: 1px solid var(--line);
-  background: transparent;
-  color: var(--ink-2);
-  border-radius: 2px;
-  font-size: 11.5px;
-  cursor: pointer;
+  font-size: var(--text-sm);
 }
 
-.task-btn:hover:not(:disabled) {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--paper-2);
-}
-
-.task-btn:disabled {
-  opacity: 0.5;
-  cursor: default;
+.tips-alert {
+  align-items: flex-start;
 }
 
 .tips {
-  margin: 0;
-  padding-left: 18px;
-  font-size: 12.5px;
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-4);
+  font-size: var(--text-sm);
   line-height: 1.85;
   color: var(--ink-2);
 }
 
 .tips code {
   font-family: var(--font-num);
-  background: var(--paper);
+  background: var(--admin-subtle);
   padding: 1px 5px;
-  border-radius: 2px;
-  font-size: 11.5px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
 }
 
-@media (max-width: 860px) {
-  .info-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-@media (max-width: 520px) {
-  .info-grid {
-    grid-template-columns: 1fr;
-  }
+:deep(.el-skeleton) {
+  padding: var(--space-2) 0;
 }
 </style>

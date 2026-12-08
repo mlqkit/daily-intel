@@ -1,5 +1,111 @@
 @import './tokens.css';
 
+/* ============ Element Plus · 管理端主题（与新令牌对齐） ============ */
+body.admin-console {
+  --admin-bg: #FFFFFF;
+  --admin-surface: #FFFFFF;
+  --admin-subtle: #F8FAFC;
+  --admin-hover: #F1F5F9;
+  --admin-active: #E2E8F0;
+
+  --el-color-primary: #0F141A;
+  --el-color-primary-light-3: #1F2937;
+  --el-color-primary-light-5: #475569;
+  --el-color-primary-light-7: #94A3B8;
+  --el-color-primary-light-8: #CBD5E1;
+  --el-color-primary-light-9: #F1F5F9;
+  --el-color-primary-dark-2: #000000;
+
+  --el-color-success: #059669;
+  --el-color-success-light-3: #34D399;
+  --el-color-success-light-5: #6EE7B7;
+  --el-color-success-light-7: #A7F3D0;
+  --el-color-success-light-8: #D1FAE5;
+  --el-color-success-light-9: #ECFDF5;
+  --el-color-success-dark-2: #047857;
+
+  --el-color-danger: #DC2626;
+  --el-color-danger-light-3: #EF4444;
+  --el-color-danger-light-5: #F87171;
+  --el-color-danger-light-7: #FECACA;
+  --el-color-danger-light-8: #FEE2E2;
+  --el-color-danger-light-9: #FEF2F2;
+  --el-color-danger-dark-2: #B91C1C;
+
+  --el-color-warning: #B45309;
+  --el-color-warning-light-3: #D97706;
+  --el-color-warning-light-5: #F59E0B;
+  --el-color-warning-light-7: #FCD34D;
+  --el-color-warning-light-8: #FDE68A;
+  --el-color-warning-light-9: #FFF7ED;
+  --el-color-warning-dark-2: #92400E;
+
+  --el-color-info: #64748B;
+  --el-color-info-light-3: #94A3B8;
+  --el-color-info-light-5: #CBD5E1;
+  --el-color-info-light-7: #E2E8F0;
+  --el-color-info-light-8: #F1F5F9;
+  --el-color-info-light-9: #F8FAFC;
+  --el-color-info-dark-2: #475569;
+
+  --el-font-family: var(--font-body);
+  --el-font-size-base: var(--text-sm);
+  --el-border-radius-base: var(--radius);
+  --el-border-radius-small: var(--radius-sm);
+  --el-border-color: var(--line);
+  --el-border-color-light: var(--line-soft);
+  --el-border-color-lighter: #F1F5F9;
+  --el-border-color-extra-light: #F8FAFC;
+  --el-text-color-primary: var(--ink);
+  --el-text-color-regular: var(--ink-3);
+  --el-text-color-secondary: var(--ink-4);
+  --el-text-color-placeholder: #94A3B8;
+  --el-text-color-disabled: #CBD5E1;
+  --el-fill-color: #F1F5F9;
+  --el-fill-color-light: #F8FAFC;
+  --el-fill-color-lighter: #FBFCFD;
+  --el-fill-color-blank: #FFFFFF;
+  --el-bg-color: #FFFFFF;
+  --el-bg-color-page: #FFFFFF;
+  --el-bg-color-overlay: #FFFFFF;
+  --el-disabled-bg-color: #F1F5F9;
+  --el-mask-color: rgba(15, 20, 26, 0.4);
+  --el-box-shadow-light: var(--shadow-md);
+
+  /* 表格 */
+  --el-table-bg-color: transparent;
+  --el-table-tr-bg-color: transparent;
+  --el-table-header-bg-color: var(--admin-subtle);
+  --el-table-row-hover-bg-color: #F8FAFC;
+  --el-table-border-color: var(--line-soft);
+  --el-table-text-color: var(--ink-2);
+  --el-table-header-text-color: var(--ink-3);
+  --el-table-expanded-cell-bg-color: #FFFFFF;
+}
+
+body.admin-console .el-table th.el-table__cell {
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+body.admin-console .el-table .cell {
+  line-height: 1.5;
+}
+
+body.admin-console .el-button {
+  letter-spacing: 0.03em;
+}
+
+body.admin-console .el-alert {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+}
+
+body.admin-console .el-alert__title {
+  font-size: var(--text-xs);
+}
+
+/* ============ 基础重置 ============ */
 *,
 *::before,
 *::after {
@@ -15,7 +121,7 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-body);
-  font-size: 15px;
+  font-size: var(--text-md);
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -36,15 +142,16 @@ img {
 }
 
 :focus-visible {
-  outline: 2px solid var(--gold);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
+/* ============ 通用工具类 ============ */
 .shell {
   width: 100%;
   max-width: var(--shell);
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 var(--space-5);
 }
 
 .num {
@@ -61,33 +168,47 @@ img {
   color: var(--down);
 }
 
-/* 栏目标题：宋体 + 一根实线，像报纸版面 */
+/* 通用卡片：白底 + 细边线 + 微阴影 */
+.card {
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+  transition: box-shadow 0.2s, border-color 0.2s;
+}
+
+.card:hover {
+  border-color: var(--line-soft);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ============ 栏目标题（报纸版面感） ============ */
 .section-head {
   display: flex;
   align-items: baseline;
-  gap: 14px;
+  gap: var(--space-4);
   border-bottom: 2px solid var(--ink);
-  padding-bottom: 8px;
-  margin-bottom: 18px;
+  padding-bottom: var(--space-2);
+  margin-bottom: var(--space-5);
 }
 
 .section-head h2 {
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: var(--text-2xl);
   font-weight: 700;
   letter-spacing: 0.06em;
   margin: 0;
 }
 
 .section-head .sub {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--ink-4);
   letter-spacing: 0.08em;
 }
 
 .section-head .more {
   margin-left: auto;
-  font-size: 12.5px;
+  font-size: var(--text-sm);
   color: var(--ink-3);
   border-bottom: 1px solid var(--ink-4);
   padding-bottom: 1px;
@@ -98,12 +219,49 @@ img {
   color: var(--ink);
 }
 
-@media (max-width: 640px) {
+/* ============ 页面通用头部（Flash/Deals/Gold/Fuel 共享） ============ */
+.page-head {
+  margin-bottom: var(--space-6);
+}
+
+.page-head .kicker {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  letter-spacing: 0.3em;
+  color: var(--ink-4);
+  margin-bottom: var(--space-2);
+  text-transform: uppercase;
+}
+
+.page-head h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(var(--text-3xl), 5vw, var(--text-4xl));
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+}
+
+.page-head .lede {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-md);
+  color: var(--ink-3);
+  max-width: 720px;
+  line-height: 1.7;
+}
+
+/* ============ 响应式 ============ */
+@media (max-width: 560px) {
   .shell {
-    padding: 0 16px;
+    padding: 0 var(--space-4);
   }
   .section-head h2 {
-    font-size: 19px;
+    font-size: var(--text-xl);
+  }
+  .section-head {
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
   }
 }
 

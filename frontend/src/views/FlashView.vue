@@ -70,6 +70,7 @@ const groups = () => {
       </form>
     </header>
 
+
     <StateBlock
       :loading="state.loading && !state.items.length"
       :error="state.error"
@@ -127,42 +128,29 @@ const groups = () => {
 
 <style scoped>
 .page {
-  padding-top: 34px;
+  padding-top: var(--space-6);
 }
 
+/* 栏目标题颜色由栏目专色驱动 */
 .page-head {
+  border-bottom: 3px solid var(--flash);
+  padding-bottom: var(--space-4);
+  margin-bottom: var(--space-6);
   display: flex;
   align-items: flex-end;
-  gap: 32px;
+  gap: var(--space-6);
   justify-content: space-between;
-  border-bottom: 3px solid var(--flash);
-  padding-bottom: 18px;
-  margin-bottom: 26px;
 }
 
-.kicker {
-  margin: 0 0 6px;
-  font-family: var(--font-display);
-  font-size: 12px;
-  letter-spacing: 0.32em;
+.page-head .kicker {
   color: var(--flash);
 }
 
-h1 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(30px, 5vw, 42px);
-  letter-spacing: 0.04em;
-  line-height: 1.15;
-}
-
-.lede {
-  margin: 8px 0 0;
-  font-size: 13.5px;
-  color: var(--ink-3);
+.page-head .lede {
   max-width: 42ch;
 }
 
+/* 搜索框（全局 .search 不存在，按本页需要保留） */
 .search {
   display: flex;
   flex: none;
@@ -170,12 +158,12 @@ h1 {
 
 .search input {
   width: 230px;
-  padding: 9px 12px;
+  padding: var(--space-2) var(--space-3);
   border: 1px solid var(--line);
   border-right: 0;
   border-radius: var(--radius) 0 0 var(--radius);
   background: var(--paper-2);
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--ink);
 }
 
@@ -184,13 +172,13 @@ h1 {
 }
 
 .search button {
-  padding: 0 18px;
+  padding: 0 var(--space-4);
   border: 1px solid var(--ink);
   background: var(--ink);
   color: var(--paper-2);
   border-radius: 0 var(--radius) var(--radius) 0;
   cursor: pointer;
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .search button:hover {
@@ -198,24 +186,24 @@ h1 {
 }
 
 .day {
-  margin-bottom: 34px;
+  margin-bottom: var(--space-6);
 }
 
 .day-label {
   display: flex;
   align-items: baseline;
-  gap: 10px;
-  margin: 0 0 4px;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-1);
   font-family: var(--font-display);
-  font-size: 15px;
+  font-size: var(--text-md);
   letter-spacing: 0.1em;
-  padding-bottom: 8px;
+  padding-bottom: var(--space-2);
   border-bottom: 1px solid var(--line);
 }
 
 .day-label .count {
   font-family: var(--font-num);
-  font-size: 11.5px;
+  font-size: var(--text-xs);
   color: var(--ink-4);
   letter-spacing: 0;
 }
@@ -229,8 +217,8 @@ h1 {
 .row {
   display: grid;
   grid-template-columns: 74px minmax(0, 1fr);
-  gap: 20px;
-  padding: 16px 0;
+  gap: var(--space-5);
+  padding: var(--space-4) 0;
   border-bottom: 1px dotted var(--line);
 }
 
@@ -239,7 +227,7 @@ h1 {
 }
 
 .clock {
-  font-size: 15px;
+  font-size: var(--text-md);
   font-weight: 600;
   color: var(--flash);
   padding-top: 1px;
@@ -251,7 +239,7 @@ h1 {
 
 .text {
   display: block;
-  font-size: 15px;
+  font-size: var(--text-md);
   line-height: 1.75;
   color: var(--ink-2);
   max-width: 78ch;
@@ -266,43 +254,43 @@ a.text:hover {
 
 .tags {
   display: flex;
-  gap: 6px;
-  margin-top: 8px;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
   flex-wrap: wrap;
 }
 
 .tag {
-  font-size: 11px;
+  font-size: var(--text-xs);
   color: var(--flash);
-  border: 1px solid #c3cfd9;
-  padding: 1px 7px;
-  border-radius: 2px;
+  border: 1px solid var(--line);
+  padding: 1px var(--space-2);
+  border-radius: var(--radius-sm);
 }
 
 .footer-actions {
   display: flex;
   align-items: center;
-  gap: 20px;
-  padding-top: 24px;
+  gap: var(--space-5);
+  padding-top: var(--space-5);
   border-top: 1px solid var(--line);
-  margin-top: 8px;
+  margin-top: var(--space-2);
 }
 
 .stat {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--ink-4);
 }
 
 .more-btn {
   margin-left: auto;
-  padding: 10px 26px;
+  padding: var(--space-2) var(--space-6);
   border: 1px solid var(--ink);
   background: transparent;
   color: var(--ink);
   border-radius: var(--radius);
   cursor: pointer;
-  font-size: 13.5px;
+  font-size: var(--text-sm);
 }
 
 .more-btn:hover:not(:disabled) {
@@ -315,11 +303,11 @@ a.text:hover {
   cursor: default;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 560px) {
   .page-head {
     flex-direction: column;
     align-items: stretch;
-    gap: 16px;
+    gap: var(--space-4);
   }
   .search input {
     width: 100%;
@@ -327,10 +315,10 @@ a.text:hover {
   }
   .row {
     grid-template-columns: 54px minmax(0, 1fr);
-    gap: 12px;
+    gap: var(--space-3);
   }
   .clock {
-    font-size: 13.5px;
+    font-size: var(--text-sm);
   }
 }
 </style>
