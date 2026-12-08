@@ -160,8 +160,9 @@ onMounted(() => {
         :rows="8"
         @retry="loadAll"
       >
-        <div class="table-wrap">
-          <table class="fuel-table">
+        <div class="table-wrap-outer">
+          <div class="table-wrap">
+            <table class="fuel-table">
             <thead>
               <tr>
                 <th scope="col" class="province-col">省份</th>
@@ -195,7 +196,8 @@ onMounted(() => {
                 </td>
               </tr>
             </tbody>
-          </table>
+            </table>
+          </div>
         </div>
 
         <p class="table-note">
@@ -209,59 +211,44 @@ onMounted(() => {
 
 <style scoped>
 .page {
-  padding-top: 34px;
+  padding-top: var(--space-6);
 }
 
 .page-head {
   border-bottom: 3px solid var(--oil);
-  padding-bottom: 18px;
-  margin-bottom: 26px;
+  padding-bottom: var(--space-4);
+  margin-bottom: var(--space-6);
 }
 
-.kicker {
-  margin: 0 0 6px;
-  font-family: var(--font-display);
-  font-size: 12px;
-  letter-spacing: 0.32em;
+.page-head .kicker {
   color: var(--oil);
 }
 
-h1 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(30px, 5vw, 42px);
-  letter-spacing: 0.04em;
-  line-height: 1.15;
-}
-
-.lede {
-  margin: 8px 0 0;
-  font-size: 13.5px;
-  color: var(--ink-3);
+.page-head .lede {
   max-width: 56ch;
 }
 
 .local-card {
   background: var(--paper-2);
   border: 1px solid var(--line);
-  padding: 24px 26px;
+  padding: var(--space-5) var(--space-6);
 }
 
 .local-head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 20px;
-  margin-bottom: 20px;
+  gap: var(--space-5);
+  margin-bottom: var(--space-5);
 }
 
 .place h2 {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   margin: 0;
   font-family: var(--font-display);
-  font-size: 24px;
+  font-size: var(--text-2xl);
   letter-spacing: 0.05em;
 }
 
@@ -274,26 +261,26 @@ h1 {
 }
 
 .city {
-  font-size: 14px;
+  font-size: var(--text-base);
   font-weight: 400;
   color: var(--ink-3);
   letter-spacing: 0;
 }
 
 .source {
-  margin: 6px 0 0 17px;
-  font-size: 11.5px;
+  margin: var(--space-2) 0 0 var(--space-4);
+  font-size: var(--text-xs);
   color: var(--ink-4);
 }
 
 .refresh {
   flex: none;
-  padding: 8px 16px;
+  padding: var(--space-2) var(--space-4);
   border: 1px solid var(--ink);
   background: transparent;
   color: var(--ink);
   border-radius: var(--radius);
-  font-size: 12.5px;
+  font-size: var(--text-sm);
   cursor: pointer;
 }
 
@@ -317,34 +304,34 @@ h1 {
 
 .grade-cell {
   background: var(--paper-2);
-  padding: 16px 18px;
+  padding: var(--space-4) var(--space-4);
   display: flex;
   flex-direction: column;
   gap: 3px;
 }
 
 .grade-name {
-  font-size: 12.5px;
+  font-size: var(--text-sm);
   color: var(--ink-3);
   letter-spacing: 0.04em;
 }
 
 .grade-value {
   font-family: var(--font-display);
-  font-size: 34px;
+  font-size: var(--text-3xl);
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.02em;
 }
 
 .grade-unit {
-  font-size: 11px;
+  font-size: var(--text-xs);
   color: var(--ink-4);
 }
 
 .grade-diff {
-  margin-top: 6px;
-  font-size: 11.5px;
+  margin-top: var(--space-2);
+  font-size: var(--text-xs);
 }
 
 .grade-diff.up {
@@ -356,42 +343,42 @@ h1 {
 }
 
 .grade-rank {
-  font-size: 11px;
+  font-size: var(--text-xs);
   color: var(--ink-4);
 }
 
 .adjust-note {
-  margin: 18px 0 0;
-  padding: 12px 16px;
+  margin: var(--space-4) 0 0;
+  padding: var(--space-3) var(--space-4);
   background: var(--tint-info);
-  font-size: 12.5px;
+  font-size: var(--text-sm);
   line-height: 1.7;
   color: var(--ink-2);
 }
 
 .note-tag {
   display: inline-block;
-  margin-right: 8px;
-  padding: 1px 8px;
+  margin-right: var(--space-2);
+  padding: 1px var(--space-2);
   background: var(--oil);
   color: var(--on-ink-strong);
-  font-size: 11px;
-  border-radius: 2px;
+  font-size: var(--text-xs);
+  border-radius: var(--radius-sm);
   letter-spacing: 0.04em;
 }
 
 /* 表格 */
 .table-section {
-  margin-top: 40px;
+  margin-top: var(--space-7);
 }
 
 .filter input {
   width: 160px;
-  padding: 6px 10px;
+  padding: var(--space-2) var(--space-3);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--paper-2);
-  font-size: 12.5px;
+  font-size: var(--text-sm);
   color: var(--ink);
 }
 
@@ -399,15 +386,42 @@ h1 {
   margin-left: auto;
 }
 
+/* 包装一层供绝对定位渐变提示使用 */
+.table-wrap-outer {
+  position: relative;
+  border-top: 1px solid var(--line);
+}
+
 .table-wrap {
   overflow-x: auto;
-  border-top: 1px solid var(--line);
+}
+
+/* 左右两侧渐变提示阴影：表被裁切时提示可滑 */
+.table-wrap-outer::before,
+.table-wrap-outer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--space-4);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.table-wrap-outer::before {
+  left: 0;
+  background: linear-gradient(90deg, var(--paper) 0%, transparent 100%);
+}
+
+.table-wrap-outer::after {
+  right: 0;
+  background: linear-gradient(270deg, var(--paper) 0%, transparent 100%);
 }
 
 .fuel-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13.5px;
+  font-size: var(--text-base);
   min-width: 560px;
 }
 
@@ -417,10 +431,10 @@ h1 {
   background: var(--paper);
   text-align: right;
   font-weight: 500;
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--ink-3);
   letter-spacing: 0.04em;
-  padding: 10px 14px;
+  padding: var(--space-2) var(--space-3);
   border-bottom: 1px solid var(--line);
   white-space: nowrap;
 }
@@ -451,7 +465,7 @@ h1 {
 
 .fuel-table tbody th,
 .fuel-table tbody td {
-  padding: 9px 14px;
+  padding: var(--space-2) var(--space-3);
   border-bottom: 1px solid var(--line-soft);
   text-align: right;
   font-weight: 400;
@@ -459,7 +473,7 @@ h1 {
 
 .fuel-table tbody th {
   text-align: left;
-  font-size: 13.5px;
+  font-size: var(--text-base);
   color: var(--ink);
 }
 
@@ -476,24 +490,24 @@ h1 {
 }
 
 .me-tag {
-  margin-left: 8px;
-  padding: 1px 6px;
+  margin-left: var(--space-2);
+  padding: 1px var(--space-2);
   background: var(--oil);
   color: var(--on-ink-strong);
-  font-size: 10px;
-  border-radius: 2px;
+  font-size: var(--text-xs);
+  border-radius: var(--radius-sm);
   letter-spacing: 0.03em;
   vertical-align: 1px;
 }
 
 .table-note {
-  margin: 16px 0 0;
-  font-size: 11.5px;
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-xs);
   line-height: 1.7;
   color: var(--ink-4);
 }
 
-@media (max-width: 820px) {
+@media (max-width: 840px) {
   .grade-grid {
     grid-template-columns: 1fr 1fr;
   }
@@ -504,10 +518,10 @@ h1 {
 
 @media (max-width: 560px) {
   .grade-value {
-    font-size: 28px;
+    font-size: var(--text-2xl);
   }
   .local-card {
-    padding: 18px;
+    padding: var(--space-4);
   }
   .table-section .section-head {
     flex-wrap: wrap;

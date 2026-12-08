@@ -27,16 +27,16 @@ const sources = [
 
 <style scoped>
 .foot {
-  margin-top: 56px;
+  margin-top: var(--space-8);
   background: var(--ink);
   color: var(--on-ink-muted);
-  padding: 34px 0 22px;
-  font-size: 12.5px;
+  padding: var(--space-6) 0 var(--space-5);
+  font-size: var(--text-sm);
 }
 
 .foot-inner {
   display: flex;
-  gap: 32px;
+  gap: var(--space-6);
   justify-content: space-between;
   align-items: flex-start;
 }
@@ -48,10 +48,10 @@ const sources = [
 .mark {
   font-family: var(--font-display);
   color: var(--paper-2);
-  font-size: 17px;
+  font-size: var(--text-lg);
   letter-spacing: 0.2em;
   display: inline-block;
-  margin-bottom: 8px;
+  margin-bottom: var(--space-2);
 }
 
 .left p {
@@ -64,26 +64,26 @@ const sources = [
   padding: 0;
   list-style: none;
   display: grid;
-  gap: 5px;
+  gap: var(--space-1);
   text-align: right;
 }
 
 .copy {
-  margin-top: 22px;
-  padding-top: 14px;
+  margin-top: var(--space-5);
+  padding-top: var(--space-3);
   border-top: 1px solid var(--on-ink-line);
   color: var(--on-ink-muted);
-  font-size: 11.5px;
+  font-size: var(--text-xs);
   letter-spacing: 0.06em;
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: var(--space-4);
 }
 
-@media (max-width: 640px) {
+@media (max-width: 560px) {
   .foot-inner {
     flex-direction: column;
-    gap: 18px;
+    gap: var(--space-4);
   }
   .sources {
     text-align: left;

@@ -25,10 +25,12 @@ const rangeOptions = [
   { label: '近 30 天', value: 30 },
 ]
 
+const token = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+
 const trendLabels = computed(() => state.trend.map((p) => p.date.slice(5)))
 const trendSeries = computed(() => [
-  { name: '浏览量 PV', data: state.trend.map((p) => p.pv), color: '#1e3d63' },
-  { name: '访客 UV', data: state.trend.map((p) => p.uv), color: '#856220' },
+  { name: '浏览量 PV', data: state.trend.map((p) => p.pv), color: token('--flash') || '#1e3d63' },
+  { name: '访客 UV', data: state.trend.map((p) => p.uv), color: token('--gold') || '#856220' },
 ])
 
 const pageLabels = computed(() => state.pages.map((p) => p.title))
@@ -177,7 +179,7 @@ onUnmounted(() => clearInterval(timer))
             type="bar"
             horizontal
             :labels="pageLabels"
-            :series="[{ name: '浏览量', data: pageData, color: '#1e3d63' }]"
+            :series="[{ name: '浏览量', data: pageData, color: token('--flash') || '#1e3d63' }]"
             height="240px"
           />
           <el-empty v-else description="暂无页面数据" :image-size="60" />
@@ -193,7 +195,7 @@ onUnmounted(() => clearInterval(timer))
             type="bar"
             horizontal
             :labels="sourceLabels"
-            :series="[{ name: '访问量', data: sourceData, color: '#8c3f4c' }]"
+            :series="[{ name: '访问量', data: sourceData, color: token('--deal') || '#8c3f4c' }]"
             height="240px"
           />
           <el-empty v-else description="暂无来源数据" :image-size="60" />
@@ -225,7 +227,7 @@ onUnmounted(() => clearInterval(timer))
             type="bar"
             horizontal
             :labels="regionLabels"
-            :series="[{ name: '访问量', data: regionData, color: '#1f615c' }]"
+            :series="[{ name: '访问量', data: regionData, color: token('--oil') || '#1f615c' }]"
             height="220px"
           />
           <el-empty v-else description="暂无地区数据" :image-size="60" />
@@ -240,7 +242,7 @@ onUnmounted(() => clearInterval(timer))
             v-if="realtimeLabels.length"
             type="bar"
             :labels="realtimeLabels"
-            :series="[{ name: '浏览量', data: realtimeData, color: '#856220' }]"
+            :series="[{ name: '浏览量', data: realtimeData, color: token('--gold') || '#856220' }]"
             height="220px"
           />
           <el-empty v-else description="暂无实时数据" :image-size="60" />
@@ -298,23 +300,23 @@ onUnmounted(() => clearInterval(timer))
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 20px;
+  gap: var(--space-5);
   border-bottom: 2px solid var(--ink);
-  padding-bottom: 14px;
-  margin-bottom: 22px;
+  padding-bottom: var(--space-3);
+  margin-bottom: var(--space-5);
   flex-wrap: wrap;
 }
 
 h1 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 26px;
+  font-size: var(--text-2xl);
   letter-spacing: 0.05em;
 }
 
 .sub {
-  margin: 5px 0 0;
-  font-size: 12px;
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
   color: var(--ink-4);
 }
 
@@ -328,12 +330,12 @@ h1 {
   gap: 1px;
   background: var(--line);
   border: 1px solid var(--line);
-  margin-bottom: 24px;
+  margin-bottom: var(--space-5);
 }
 
 .kpi {
   background: var(--admin-surface);
-  padding: 14px 18px 16px;
+  padding: var(--space-3) var(--space-4) var(--space-4);
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -343,24 +345,24 @@ h1 {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 4px;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
 }
 
 .kpi-label {
-  font-size: 11.5px;
+  font-size: var(--text-xs);
   color: var(--ink-4);
   letter-spacing: 0.04em;
 }
 
 .kpi-ico {
   font-size: 15px;
-  color: var(--line);
+  color: var(--ink-4);
 }
 
 .kpi-value {
   font-family: var(--font-display);
-  font-size: 30px;
+  font-size: var(--text-3xl);
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.01em;
@@ -371,55 +373,55 @@ h1 {
 }
 
 .kpi-note {
-  font-size: 10.5px;
+  font-size: var(--text-xs);
   color: var(--ink-4);
 }
 
 .panel {
   background: var(--admin-surface);
   border: 1px solid var(--line);
-  padding: 16px 18px 12px;
-  margin-bottom: 20px;
+  padding: var(--space-4) var(--space-4) var(--space-3);
+  margin-bottom: var(--space-5);
   min-width: 0;
 }
 
 .panel-head {
   display: flex;
   align-items: baseline;
-  gap: 10px;
-  margin-bottom: 10px;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
 }
 
 .panel-head h2 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 15px;
+  font-size: var(--text-md);
   letter-spacing: 0.06em;
 }
 
 .panel-sub {
-  font-size: 11px;
+  font-size: var(--text-xs);
   color: var(--ink-4);
 }
 
 .grid-2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 20px;
+  gap: var(--space-5);
 }
 
 .grid-3 {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
+  gap: var(--space-5);
 }
 
 .recent-table {
-  font-size: 12.5px;
+  font-size: var(--text-sm);
 }
 
 .time {
-  font-size: 11.5px;
+  font-size: var(--text-sm);
   color: var(--ink-3);
   white-space: nowrap;
 }
@@ -429,6 +431,6 @@ h1 {
 }
 
 :deep(.el-empty) {
-  padding: 16px 0;
+  padding: var(--space-4) 0;
 }
 </style>

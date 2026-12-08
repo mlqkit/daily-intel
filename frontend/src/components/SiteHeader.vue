@@ -153,14 +153,14 @@ onUnmounted(() => {
 .top {
   display: flex;
   align-items: center;
-  gap: 20px;
-  padding: 18px 0 14px;
+  gap: var(--space-5);
+  padding: var(--space-4) 0 var(--space-3);
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .mark {
@@ -169,8 +169,8 @@ onUnmounted(() => {
   flex: none;
   display: block;
   object-fit: cover;
-  border-radius: 3px;
-  background: #0a1430;
+  border-radius: var(--radius);
+  background: var(--brand-bg);
 }
 
 .wordmark {
@@ -181,36 +181,36 @@ onUnmounted(() => {
 
 .wordmark b {
   font-family: var(--font-display);
-  font-size: 25px;
+  font-size: var(--text-2xl);
   font-weight: 700;
   letter-spacing: 0.14em;
 }
 
 .wordmark i {
   font-style: normal;
-  font-size: 11px;
+  font-size: var(--text-xs);
   color: var(--ink-4);
   letter-spacing: 0.16em;
 }
 
 .date {
   margin-left: auto;
-  font-size: 12.5px;
+  font-size: var(--text-sm);
   color: var(--ink-3);
   letter-spacing: 0.04em;
 }
 
 .nav {
   display: flex;
-  gap: 4px;
+  gap: var(--space-1);
   border-top: 1px solid var(--line-soft);
 }
 
 .nav-link {
   position: relative;
-  padding: 12px 18px 12px 0;
-  margin-right: 14px;
-  font-size: 14.5px;
+  padding: var(--space-3) var(--space-4) var(--space-3) 0;
+  margin-right: var(--space-3);
+  font-size: var(--text-md);
   color: var(--ink-3);
   letter-spacing: 0.04em;
   transition: color 0.15s;
@@ -229,7 +229,7 @@ onUnmounted(() => {
   content: '';
   position: absolute;
   left: 0;
-  right: 14px;
+  right: var(--space-3);
   bottom: -1px;
   height: 2px;
   background: var(--ink);
@@ -262,7 +262,7 @@ onUnmounted(() => {
 .scrim {
   position: fixed;
   inset: 0;
-  background: rgba(21, 25, 30, 0.32);
+  background: rgba(15, 20, 26, 0.4);
   z-index: 900;
 }
 
@@ -277,7 +277,7 @@ onUnmounted(() => {
   z-index: 901;
   display: flex;
   flex-direction: column;
-  box-shadow: -8px 0 28px rgba(21, 25, 30, 0.14);
+  box-shadow: -8px 0 28px rgba(15, 20, 26, 0.14);
   padding: 0 0 env(safe-area-inset-bottom, 0);
 }
 
@@ -285,13 +285,13 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 18px 20px 15px;
+  padding: var(--space-4) var(--space-5) var(--space-3);
   border-bottom: 1px solid var(--line);
 }
 
 .drawer-title {
   font-family: var(--font-display);
-  font-size: 14px;
+  font-size: var(--text-base);
   letter-spacing: 0.28em;
   color: var(--ink-4);
 }
@@ -302,7 +302,7 @@ onUnmounted(() => {
   height: 32px;
   border: 1px solid var(--line);
   background: transparent;
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   transition: border-color 0.15s;
 }
@@ -333,7 +333,7 @@ onUnmounted(() => {
 .drawer-nav {
   display: flex;
   flex-direction: column;
-  padding: 6px 0;
+  padding: var(--space-2) 0;
   overflow-y: auto;
 }
 
@@ -341,7 +341,7 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 14px 20px;
+  padding: var(--space-3) var(--space-5);
   transition: background 0.15s;
 }
 
@@ -354,7 +354,7 @@ onUnmounted(() => {
 }
 
 .drawer-label {
-  font-size: 15.5px;
+  font-size: var(--text-md);
   color: var(--ink-2);
 }
 
@@ -368,27 +368,27 @@ onUnmounted(() => {
   display: inline-block;
   width: 5px;
   height: 5px;
-  margin-left: 8px;
+  margin-left: var(--space-2);
   vertical-align: 4px;
   border-radius: 50%;
   background: var(--gold);
 }
 
 .drawer-desc {
-  font-size: 11px;
+  font-size: var(--text-xs);
   color: var(--ink-4);
   letter-spacing: 0.03em;
 }
 
 .drawer-foot {
   margin-top: auto;
-  padding: 16px 20px calc(20px + env(safe-area-inset-bottom, 0));
+  padding: var(--space-4) var(--space-5) calc(var(--space-5) + env(safe-area-inset-bottom, 0));
   border-top: 1px solid var(--line);
 }
 
 .drawer-home {
   display: inline-block;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--ink-3);
   border-bottom: 1px solid var(--line);
   padding-bottom: 1px;
@@ -400,8 +400,8 @@ onUnmounted(() => {
 }
 
 .drawer-date {
-  margin: 12px 0 0;
-  font-size: 11px;
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-xs);
   color: var(--ink-4);
   letter-spacing: 0.04em;
 }
@@ -424,7 +424,7 @@ onUnmounted(() => {
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 840px) {
   .date {
     display: none;
   }
@@ -435,11 +435,11 @@ onUnmounted(() => {
     display: none;
   }
   .wordmark b {
-    font-size: 22px;
+    font-size: var(--text-2xl);
   }
 }
 
-@media (min-width: 761px) {
+@media (min-width: 841px) {
   .drawer,
   .scrim {
     display: none;

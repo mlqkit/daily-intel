@@ -426,53 +426,53 @@ onMounted(async () => {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 20px;
+  gap: var(--space-5);
   border-bottom: 2px solid var(--ink);
-  padding-bottom: 14px;
-  margin-bottom: 20px;
+  padding-bottom: var(--space-3);
+  margin-bottom: var(--space-5);
   flex-wrap: wrap;
 }
 
 h1 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 26px;
+  font-size: var(--text-2xl);
   letter-spacing: 0.05em;
 }
 
 .sub {
-  margin: 5px 0 0;
-  font-size: 12px;
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
   color: var(--ink-4);
 }
 
 .page-alert {
-  margin-bottom: 16px;
+  margin-bottom: var(--space-4);
 }
 
 .panel {
   background: var(--admin-surface);
   border: 1px solid var(--line);
-  padding: 16px 18px;
-  margin-bottom: 20px;
+  padding: var(--space-4) var(--space-4);
+  margin-bottom: var(--space-5);
 }
 
 .panel-head {
   display: flex;
   align-items: baseline;
-  gap: 10px;
-  margin-bottom: 14px;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
 }
 
 .panel-head h2 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 15px;
+  font-size: var(--text-md);
   letter-spacing: 0.06em;
 }
 
 .panel-sub {
-  font-size: 11px;
+  font-size: var(--text-xs);
   color: var(--ink-4);
 }
 
@@ -484,9 +484,20 @@ h1 {
 /* 新增表单 */
 .add-form {
   display: grid;
-  grid-template-columns: 130px minmax(220px, 1fr) 110px 110px 92px;
-  gap: 0 14px;
+  grid-template-columns: minmax(0, 130px) minmax(0, 1fr) minmax(0, 110px) minmax(0, 110px) minmax(0, 92px);
+  gap: 0 var(--space-3);
   align-items: end;
+}
+
+@media (max-width: 1100px) {
+  .add-form {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+    row-gap: var(--space-3);
+  }
+
+  .add-form .form-action {
+    grid-column: 1 / -1;
+  }
 }
 
 .add-form :deep(.el-form-item) {
@@ -494,7 +505,7 @@ h1 {
 }
 
 .add-form :deep(.el-form-item__label) {
-  font-size: 11px;
+  font-size: var(--text-xs);
   line-height: 1.4;
   color: var(--ink-4);
   padding-bottom: 5px;
@@ -509,12 +520,12 @@ h1 {
 }
 
 .form-err {
-  margin-top: 12px;
+  margin-top: var(--space-3);
 }
 
 /* 表格 */
 .src-table {
-  font-size: 12.5px;
+  font-size: var(--text-sm);
 }
 
 .name {
@@ -528,18 +539,18 @@ h1 {
 
 .url {
   font-family: var(--font-num);
-  font-size: 11.5px;
+  font-size: var(--text-xs);
   color: var(--ink-3);
 }
 
 .cnt {
   margin-left: 6px;
-  font-size: 10.5px;
+  font-size: var(--text-xs);
   color: var(--ink-4);
 }
 
 .time {
-  font-size: 11.5px;
+  font-size: var(--text-xs);
   color: var(--ink-3);
   white-space: nowrap;
 }
@@ -553,8 +564,8 @@ h1 {
 
 .art {
   display: flex;
-  gap: 16px;
-  padding: 13px 0;
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
   border-bottom: 1px dotted var(--line);
 }
 
@@ -569,7 +580,7 @@ h1 {
 
 .art-title {
   display: block;
-  font-size: 13.5px;
+  font-size: var(--text-base);
   color: var(--ink);
   line-height: 1.55;
 }
@@ -581,8 +592,8 @@ h1 {
 }
 
 .art-summary {
-  margin: 5px 0 0;
-  font-size: 12px;
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
   line-height: 1.6;
   color: var(--ink-4);
   display: -webkit-box;
@@ -595,23 +606,23 @@ h1 {
 .art-meta {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin: 7px 0 0;
-  font-size: 11px;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-xs);
   color: var(--ink-4);
 }
 
 .more-wrap {
   display: flex;
   justify-content: center;
-  padding-top: 14px;
+  padding-top: var(--space-3);
 }
 
 :deep(.el-empty) {
-  padding: 14px 0;
+  padding: var(--space-3) 0;
 }
 
 :deep(.el-skeleton) {
-  padding: 6px 0;
+  padding: var(--space-2) 0;
 }
 </style>

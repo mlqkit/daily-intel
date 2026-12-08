@@ -279,47 +279,47 @@ onMounted(() => {
 
 <style scoped>
 .home {
-  padding-top: 30px;
+  padding-top: var(--space-6);
 }
 
 /* ---------- 头条 ---------- */
 .lead {
   border-top: 3px solid var(--ink);
-  padding-top: 16px;
-  margin-bottom: 40px;
+  padding-top: var(--space-4);
+  margin-bottom: var(--gap);
 }
 
 .lead-meta {
   display: flex;
   align-items: baseline;
-  gap: 12px;
-  margin-bottom: 10px;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
 }
 
 .kicker {
   font-family: var(--font-display);
-  font-size: 13px;
+  font-size: var(--text-sm);
   letter-spacing: 0.32em;
   color: var(--gold);
 }
 
 .asof {
-  font-size: 11.5px;
+  font-size: var(--text-xs);
   color: var(--ink-4);
   letter-spacing: 0.06em;
 }
 
 .lead-body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 280px;
-  gap: 40px;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: var(--gap);
   align-items: start;
 }
 
 .big {
   display: flex;
   align-items: baseline;
-  gap: 18px;
+  gap: var(--space-4);
   flex-wrap: wrap;
 }
 
@@ -337,9 +337,9 @@ onMounted(() => {
 }
 
 .lead-note {
-  margin: 14px 0 0;
+  margin: var(--space-3) 0 0;
   max-width: 46ch;
-  font-size: 14.5px;
+  font-size: var(--text-md);
   color: var(--ink-2);
   line-height: 1.85;
 }
@@ -351,16 +351,16 @@ onMounted(() => {
 
 .lead-actions {
   display: flex;
-  gap: 12px;
-  margin-top: 22px;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
   flex-wrap: wrap;
 }
 
 .btn-primary,
 .btn-ghost {
   display: inline-block;
-  padding: 10px 22px;
-  font-size: 13.5px;
+  padding: var(--space-2) var(--space-5);
+  font-size: var(--text-sm);
   letter-spacing: 0.04em;
   border-radius: var(--radius);
   transition: background 0.16s, color 0.16s, border-color 0.16s;
@@ -386,7 +386,7 @@ onMounted(() => {
 
 .lead-side {
   border-left: 1px solid var(--line);
-  padding-left: 28px;
+  padding-left: var(--space-6);
 }
 
 .oil-row {
@@ -396,7 +396,7 @@ onMounted(() => {
     'name price'
     'delta delta';
   align-items: baseline;
-  padding: 14px 0;
+  padding: var(--space-3) 0;
   border-bottom: 1px solid var(--line-soft);
 }
 
@@ -406,24 +406,24 @@ onMounted(() => {
 
 .oil-name {
   grid-area: name;
-  font-size: 13.5px;
+  font-size: var(--text-sm);
   color: var(--ink-2);
 }
 
 .oil-price {
   grid-area: price;
-  font-size: 21px;
+  font-size: var(--text-xl);
   font-weight: 600;
 }
 
 .oil-row :deep(.delta) {
   grid-area: delta;
-  margin-top: 4px;
+  margin-top: var(--space-1);
 }
 
 .oil-note {
-  margin-top: 12px;
-  font-size: 11.5px;
+  margin-top: var(--space-3);
+  font-size: var(--text-xs);
   color: var(--ink-4);
   letter-spacing: 0.03em;
 }
@@ -432,7 +432,7 @@ onMounted(() => {
 .board {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 0.85fr);
-  gap: 40px;
+  gap: var(--gap);
 }
 
 .col {
@@ -465,8 +465,8 @@ onMounted(() => {
 .feed-item {
   display: grid;
   grid-template-columns: 62px minmax(0, 1fr);
-  gap: 14px;
-  padding: 13px 0;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
   border-bottom: 1px dotted var(--line);
 }
 
@@ -481,13 +481,13 @@ onMounted(() => {
 }
 
 .stamp .t {
-  font-size: 14px;
+  font-size: var(--text-base);
   font-weight: 600;
   color: var(--flash);
 }
 
 .stamp .d {
-  font-size: 10.5px;
+  font-size: var(--text-xs);
   color: var(--ink-4);
 }
 
@@ -497,7 +497,7 @@ onMounted(() => {
 
 .text {
   display: block;
-  font-size: 14px;
+  font-size: var(--text-base);
   line-height: 1.72;
   color: var(--ink-2);
 }
@@ -511,8 +511,8 @@ a.text:hover {
 
 .tags {
   display: inline-block;
-  margin-top: 5px;
-  font-size: 11px;
+  margin-top: var(--space-1);
+  font-size: var(--text-xs);
   color: var(--flash);
   letter-spacing: 0.04em;
   opacity: 0.72;
@@ -536,8 +536,8 @@ a.text:hover {
 .deal-link {
   display: grid;
   grid-template-columns: 76px minmax(0, 1fr);
-  gap: 14px;
-  padding: 13px 0;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
   align-items: center;
 }
 
@@ -559,7 +559,7 @@ a.text:hover {
 
 .thumb-fallback {
   font-family: var(--font-display);
-  font-size: 24px;
+  font-size: var(--text-2xl);
   color: var(--line);
 }
 
@@ -567,11 +567,11 @@ a.text:hover {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: var(--space-2);
 }
 
 .deal-title {
-  font-size: 13.8px;
+  font-size: var(--text-base);
   line-height: 1.5;
   color: var(--ink-2);
   display: -webkit-box;
@@ -588,22 +588,22 @@ a.text:hover {
 .deal-meta {
   display: flex;
   align-items: baseline;
-  gap: 10px;
-  font-size: 11.5px;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
   color: var(--ink-4);
 }
 
 .deal-price {
   color: var(--deal);
-  font-size: 14px;
+  font-size: var(--text-base);
   font-weight: 600;
 }
 
 .deal-mall {
-  padding: 1px 6px;
+  padding: 1px var(--space-1);
   border: 1px solid var(--line);
-  border-radius: 2px;
-  font-size: 10.5px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
   color: var(--ink-3);
 }
 
@@ -615,9 +615,9 @@ a.text:hover {
 .loc {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin: 0 0 14px;
-  font-size: 14px;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-base);
   font-weight: 600;
 }
 
@@ -636,7 +636,7 @@ a.text:hover {
 
 .auto {
   margin-left: auto;
-  font-size: 10.5px;
+  font-size: var(--text-xs);
   font-weight: 400;
   color: var(--ink-4);
   letter-spacing: 0.03em;
@@ -652,41 +652,41 @@ a.text:hover {
 
 .fuel-cell {
   background: var(--paper-2);
-  padding: 12px 14px;
+  padding: var(--space-3) var(--space-3);
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
 .grade {
-  font-size: 11.5px;
+  font-size: var(--text-xs);
   color: var(--ink-4);
   letter-spacing: 0.04em;
 }
 
 .fuel-price {
-  font-size: 22px;
+  font-size: var(--text-2xl);
   font-weight: 600;
   color: var(--ink);
   line-height: 1.2;
 }
 
 .adjust {
-  margin: 14px 0 0;
-  padding: 9px 12px;
+  margin: var(--space-3) 0 0;
+  padding: var(--space-2) var(--space-3);
   background: var(--tint-info);
   border-left: 2px solid var(--oil);
-  font-size: 12px;
+  font-size: var(--text-sm);
   line-height: 1.6;
   color: var(--ink-2);
 }
 
 .avg {
-  margin-top: 14px;
+  margin-top: var(--space-3);
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 14px;
-  font-size: 11.5px;
+  gap: var(--space-1) var(--space-3);
+  font-size: var(--text-xs);
   color: var(--ink-3);
 }
 
@@ -695,10 +695,9 @@ a.text:hover {
 }
 
 /* ---------- 响应式 ---------- */
-@media (max-width: 1080px) {
+@media (max-width: 1100px) {
   .board {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 32px;
   }
   .fuel-col {
     grid-column: 1 / -1;
@@ -708,36 +707,32 @@ a.text:hover {
   }
 }
 
-@media (max-width: 820px) {
+@media (max-width: 840px) {
   .lead-body {
     grid-template-columns: 1fr;
-    gap: 24px;
+    gap: var(--space-5);
   }
   .lead-side {
     border-left: 0;
     border-top: 1px solid var(--line);
     padding-left: 0;
-    padding-top: 16px;
+    padding-top: var(--space-4);
     display: grid;
     grid-template-columns: 1fr 1fr;
-    column-gap: 24px;
+    column-gap: var(--space-5);
   }
   .oil-note {
     grid-column: 1 / -1;
   }
-}
-
-@media (max-width: 720px) {
   .board {
     grid-template-columns: 1fr;
-    gap: 34px;
   }
   .fuel-col {
     grid-column: auto;
   }
 }
 
-@media (max-width: 520px) {
+@media (max-width: 560px) {
   .fuel-grid {
     grid-template-columns: 1fr 1fr;
   }
@@ -746,7 +741,7 @@ a.text:hover {
   }
   .feed-item {
     grid-template-columns: 54px minmax(0, 1fr);
-    gap: 10px;
+    gap: var(--space-2);
   }
   .deal-link {
     grid-template-columns: 64px minmax(0, 1fr);

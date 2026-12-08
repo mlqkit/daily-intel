@@ -37,14 +37,14 @@ const errorText = computed(() => readableErrorText(props.error))
 <style scoped>
 .skeleton {
   display: grid;
-  gap: 12px;
-  padding: 6px 0;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
 }
 
 .sk-line {
   height: 14px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, #e4e7de 25%, #eff1ea 37%, #e4e7de 63%);
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, var(--line) 25%, var(--line-soft) 37%, var(--line) 63%);
   background-size: 400% 100%;
   animation: shimmer 1.4s ease infinite;
 }
@@ -59,19 +59,19 @@ const errorText = computed(() => readableErrorText(props.error))
 }
 
 .state {
-  padding: 34px 0;
+  padding: var(--space-6) 0;
   border-top: 1px solid var(--line-soft);
 }
 
 .state .title {
-  margin: 0 0 4px;
+  margin: 0 0 var(--space-1);
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: var(--text-lg);
 }
 
 .state .desc {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--ink-4);
 }
 
@@ -80,14 +80,14 @@ const errorText = computed(() => readableErrorText(props.error))
 }
 
 .retry {
-  margin-top: 14px;
-  padding: 7px 16px;
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-4);
   border: 1px solid var(--ink);
   background: transparent;
   color: var(--ink);
   border-radius: var(--radius);
   cursor: pointer;
-  font-size: 13px;
+  font-size: var(--text-sm);
   transition: background 0.15s, color 0.15s;
 }
 

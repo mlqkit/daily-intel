@@ -126,7 +126,7 @@ onMounted(() => {
       @retry="load(true)"
     >
       <ul class="grid">
-        <li v-for="item in state.items" :key="item.id" class="card">
+        <li v-for="item in state.items" :key="item.id" class="deal-card">
           <a :href="item.url" target="_blank" rel="noopener noreferrer" class="card-link">
             <div class="thumb">
               <img
@@ -171,39 +171,24 @@ onMounted(() => {
 
 <style scoped>
 .page {
-  padding-top: 34px;
+  padding-top: var(--space-6);
 }
 
 .page-head {
+  border-bottom: 3px solid var(--deal);
+  padding-bottom: var(--space-4);
+  margin-bottom: var(--space-5);
   display: flex;
   align-items: flex-end;
-  gap: 32px;
+  gap: var(--space-6);
   justify-content: space-between;
-  border-bottom: 3px solid var(--deal);
-  padding-bottom: 18px;
-  margin-bottom: 20px;
 }
 
-.kicker {
-  margin: 0 0 6px;
-  font-family: var(--font-display);
-  font-size: 12px;
-  letter-spacing: 0.32em;
+.page-head .kicker {
   color: var(--deal);
 }
 
-h1 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(30px, 5vw, 42px);
-  letter-spacing: 0.04em;
-  line-height: 1.15;
-}
-
-.lede {
-  margin: 8px 0 0;
-  font-size: 13.5px;
-  color: var(--ink-3);
+.page-head .lede {
   max-width: 46ch;
 }
 
@@ -214,42 +199,46 @@ h1 {
 
 .search input {
   width: 220px;
-  padding: 9px 12px;
+  padding: var(--space-2) var(--space-3);
   border: 1px solid var(--line);
   border-right: 0;
   border-radius: var(--radius) 0 0 var(--radius);
   background: var(--paper-2);
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--ink);
 }
 
 .search button {
-  padding: 0 18px;
+  padding: 0 var(--space-4);
   border: 1px solid var(--ink);
   background: var(--ink);
   color: var(--paper-2);
   border-radius: 0 var(--radius) var(--radius) 0;
   cursor: pointer;
-  font-size: 13px;
+  font-size: var(--text-sm);
+}
+
+.search button:hover {
+  background: var(--ink-2);
 }
 
 .filters {
   display: grid;
-  gap: 10px;
-  padding-bottom: 20px;
+  gap: var(--space-2);
+  padding-bottom: var(--space-5);
   border-bottom: 1px solid var(--line);
-  margin-bottom: 24px;
+  margin-bottom: var(--space-5);
 }
 
 .filter-row {
   display: flex;
   align-items: baseline;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .filter-label {
   flex: none;
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--ink-4);
   letter-spacing: 0.1em;
   width: 32px;
@@ -258,15 +247,15 @@ h1 {
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: var(--space-2);
 }
 
 .chip {
-  padding: 4px 11px;
+  padding: var(--space-1) var(--space-3);
   border: 1px solid var(--line);
   background: transparent;
-  border-radius: 2px;
-  font-size: 12.5px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
   color: var(--ink-2);
   cursor: pointer;
   transition: border-color 0.15s, background 0.15s, color 0.15s;
@@ -279,13 +268,13 @@ h1 {
 .chip.on {
   background: var(--deal);
   border-color: var(--deal);
-  color: var(--on-ink-strong);
+  color: var(--paper-2);
 }
 
 .chip-count {
-  font-size: 10.5px;
+  font-size: var(--text-xs);
   opacity: 0.6;
-  margin-left: 3px;
+  margin-left: var(--space-1);
 }
 
 .grid {
@@ -294,12 +283,13 @@ h1 {
   padding: 0;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 26px 24px;
+  gap: var(--space-6) var(--space-5);
 }
 
-.card {
+/* 本页 .card 与全局卡片语义不同（无边框、顶分隔线），用别名避免冲突 */
+.deal-card {
   border-top: 1px solid var(--line);
-  padding-top: 14px;
+  padding-top: var(--space-3);
   min-width: 0;
 }
 
@@ -338,20 +328,20 @@ h1 {
   position: absolute;
   left: 0;
   bottom: 0;
-  padding: 2px 8px;
-  background: rgba(21, 25, 30, 0.82);
+  padding: 2px var(--space-2);
+  background: rgba(15, 20, 26, 0.82);
   color: var(--on-ink-strong);
-  font-size: 10.5px;
+  font-size: var(--text-xs);
   letter-spacing: 0.04em;
 }
 
 .card-body {
-  padding-top: 11px;
+  padding-top: var(--space-3);
 }
 
 .title {
   margin: 0;
-  font-size: 14.5px;
+  font-size: var(--text-md);
   font-weight: 500;
   line-height: 1.55;
   color: var(--ink);
@@ -367,8 +357,8 @@ h1 {
 }
 
 .summary {
-  margin: 6px 0 0;
-  font-size: 12px;
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-xs);
   line-height: 1.6;
   color: var(--ink-4);
   display: -webkit-box;
@@ -381,51 +371,51 @@ h1 {
 .meta {
   display: flex;
   align-items: baseline;
-  gap: 10px;
-  margin-top: 9px;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
 }
 
 .price {
-  font-size: 18px;
+  font-size: var(--text-lg);
   font-weight: 600;
   color: var(--deal);
 }
 
 .price-text {
-  font-size: 12.5px;
+  font-size: var(--text-sm);
   color: var(--deal);
 }
 
 .time {
   margin-left: auto;
-  font-size: 11px;
+  font-size: var(--text-xs);
   color: var(--ink-4);
 }
 
 .footer-actions {
   display: flex;
   align-items: center;
-  gap: 20px;
-  padding-top: 24px;
+  gap: var(--space-5);
+  padding-top: var(--space-5);
   border-top: 1px solid var(--line);
-  margin-top: 32px;
+  margin-top: var(--space-6);
 }
 
 .stat {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--ink-4);
 }
 
 .more-btn {
   margin-left: auto;
-  padding: 10px 26px;
+  padding: var(--space-2) var(--space-6);
   border: 1px solid var(--ink);
   background: transparent;
   color: var(--ink);
   border-radius: var(--radius);
   cursor: pointer;
-  font-size: 13.5px;
+  font-size: var(--text-sm);
 }
 
 .more-btn:hover:not(:disabled) {
@@ -438,11 +428,11 @@ h1 {
   cursor: default;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 560px) {
   .page-head {
     flex-direction: column;
     align-items: stretch;
-    gap: 16px;
+    gap: var(--space-4);
   }
   .search input {
     width: 100%;
@@ -450,11 +440,11 @@ h1 {
   }
   .grid {
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 20px 16px;
+    gap: var(--space-5) var(--space-4);
   }
   .filter-row {
     flex-direction: column;
-    gap: 6px;
+    gap: var(--space-2);
   }
   .filter-label {
     width: auto;
@@ -463,7 +453,7 @@ h1 {
     display: none;
   }
   .price {
-    font-size: 16px;
+    font-size: var(--text-base);
   }
 }
 </style>

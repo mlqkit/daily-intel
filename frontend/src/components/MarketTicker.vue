@@ -34,17 +34,19 @@ onUnmounted(() => clearInterval(timer))
   <div class="ticker" role="region" aria-label="实时行情">
     <div class="shell ticker-inner">
       <span class="label">行情</span>
-      <ul v-if="quotes.length" class="list">
-        <li v-for="q in quotes" :key="q.symbol" class="item">
-          <span class="name">{{ q.name }}</span>
-          <span class="num price">{{ fmt(q.price) }}</span>
-          <span class="num pct" :class="tone(q.change_pct)">
-            {{ arrow(q.change_pct) }} {{ Math.abs(q.change_pct).toFixed(2) }}%
-          </span>
-          <span class="unit">{{ q.unit }}</span>
-        </li>
-      </ul>
-      <span v-else class="placeholder">{{ failed ? '行情暂不可用' : '正在读取行情…' }}</span>
+      <div class="list-wrap">
+        <ul v-if="quotes.length" class="list">
+          <li v-for="q in quotes" :key="q.symbol" class="item">
+            <span class="name">{{ q.name }}</span>
+            <span class="num price">{{ fmt(q.price) }}</span>
+            <span class="num pct" :class="tone(q.change_pct)">
+              {{ arrow(q.change_pct) }} {{ Math.abs(q.change_pct).toFixed(2) }}%
+            </span>
+            <span class="unit">{{ q.unit }}</span>
+          </li>
+        </ul>
+        <span v-else class="placeholder">{{ failed ? '行情暂不可用' : '正在读取行情…' }}</span>
+      </div>
     </div>
   </div>
 </template>
@@ -53,29 +55,36 @@ onUnmounted(() => clearInterval(timer))
 .ticker {
   background: var(--ink);
   color: var(--on-ink);
-  font-size: 13px;
+  font-size: var(--text-sm);
   overflow: hidden;
 }
 
 .ticker-inner {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: var(--space-4);
   height: 38px;
 }
 
 .label {
   font-family: var(--font-display);
-  font-size: 12px;
+  font-size: var(--text-xs);
   letter-spacing: 0.3em;
   color: var(--on-ink-muted);
   flex: none;
 }
 
+.list-wrap {
+  flex: 1;
+  min-width: 0;
+  mask-image: linear-gradient(90deg, transparent, #000 var(--space-4), #000 calc(100% - var(--space-4)), transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--space-4), #000 calc(100% - var(--space-4)), transparent);
+}
+
 .list {
   display: flex;
   align-items: center;
-  gap: 26px;
+  gap: var(--space-5);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -90,7 +99,7 @@ onUnmounted(() => clearInterval(timer))
 .item {
   display: flex;
   align-items: baseline;
-  gap: 8px;
+  gap: var(--space-2);
   white-space: nowrap;
   flex: none;
 }
@@ -101,11 +110,11 @@ onUnmounted(() => clearInterval(timer))
 
 .price {
   color: var(--on-ink-strong);
-  font-size: 14px;
+  font-size: var(--text-base);
 }
 
 .pct {
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .pct.up {
@@ -118,21 +127,21 @@ onUnmounted(() => clearInterval(timer))
 
 .unit {
   color: var(--on-ink-muted);
-  font-size: 11px;
+  font-size: var(--text-xs);
 }
 
 .placeholder {
   color: var(--on-ink-muted);
-  font-size: 12px;
+  font-size: var(--text-xs);
   letter-spacing: 0.06em;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 560px) {
   .unit {
     display: none;
   }
   .list {
-    gap: 18px;
+    gap: var(--space-4);
   }
 }
 </style>

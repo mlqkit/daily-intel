@@ -446,7 +446,7 @@ watch(range, () => {
           </div>
         </div>
 
-        <TrendChart :points="cnVisible" color="#a8813c" unit="元/克" height="320px" />
+        <TrendChart :points="cnVisible" color="#B45309" unit="元/克" height="320px" />
       </StateBlock>
     </section>
 
@@ -494,7 +494,7 @@ watch(range, () => {
           </div>
         </div>
 
-        <TrendChart :points="visible" color="#a8813c" unit="美元/盎司" height="380px" />
+        <TrendChart :points="visible" color="#B45309" unit="美元/盎司" height="380px" />
       </StateBlock>
     </section>
 
@@ -509,49 +509,34 @@ watch(range, () => {
 
 <style scoped>
 .page {
-  padding-top: 34px;
+  padding-top: var(--space-6);
 }
 
 .page-head {
   border-bottom: 3px solid var(--gold);
-  padding-bottom: 18px;
-  margin-bottom: 26px;
+  padding-bottom: var(--space-4);
+  margin-bottom: var(--space-6);
 }
 
-.kicker {
-  margin: 0 0 6px;
-  font-family: var(--font-display);
-  font-size: 12px;
-  letter-spacing: 0.32em;
+.page-head .kicker {
   color: var(--gold);
 }
 
-h1 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(30px, 5vw, 42px);
-  letter-spacing: 0.04em;
-  line-height: 1.15;
-}
-
-.lede {
-  margin: 8px 0 0;
-  font-size: 13.5px;
-  color: var(--ink-3);
+.page-head .lede {
   max-width: 52ch;
 }
 
 .quote-band {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 40px;
+  gap: var(--gap);
   align-items: end;
-  padding-bottom: 28px;
+  padding-bottom: var(--space-6);
   border-bottom: 1px solid var(--line);
 }
 
 .label {
-  font-size: 12.5px;
+  font-size: var(--text-sm);
   color: var(--ink-4);
   letter-spacing: 0.08em;
 }
@@ -559,8 +544,8 @@ h1 {
 .figure {
   display: flex;
   align-items: baseline;
-  gap: 10px;
-  margin: 6px 0 10px;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 var(--space-2);
 }
 
 .value {
@@ -572,13 +557,13 @@ h1 {
 }
 
 .unit {
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--ink-4);
 }
 
 .stamp {
-  margin: 10px 0 0;
-  font-size: 11.5px;
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-xs);
   color: var(--ink-4);
 }
 
@@ -593,38 +578,38 @@ h1 {
 
 .fact {
   background: var(--paper-2);
-  padding: 12px 18px;
+  padding: var(--space-3) var(--space-4);
   display: flex;
   flex-direction: column;
   gap: 3px;
 }
 
 .fact dt {
-  font-size: 11.5px;
+  font-size: var(--text-xs);
   color: var(--ink-4);
   letter-spacing: 0.04em;
 }
 
 .fact dd {
   margin: 0;
-  font-size: 18px;
+  font-size: var(--text-lg);
   font-weight: 600;
 }
 
 .fact small {
-  font-size: 10.5px;
+  font-size: var(--text-xs);
   font-weight: 400;
   color: var(--ink-4);
   margin-left: 2px;
 }
 
 .chart-section {
-  margin-top: 38px;
+  margin-top: var(--space-7);
 }
 
 /* ---------- 国内金价 ---------- */
 .cn-section {
-  margin-top: 38px;
+  margin-top: var(--space-7);
 }
 
 .cn-body {
@@ -634,36 +619,36 @@ h1 {
 .cn-summary {
   display: flex;
   flex-wrap: wrap;
-  gap: 40px;
-  padding-bottom: 20px;
+  gap: var(--gap);
+  padding-bottom: var(--space-5);
   border-bottom: 1px solid var(--line);
 }
 
 .sum-item {
   display: flex;
   align-items: baseline;
-  gap: 6px;
+  gap: var(--space-2);
 }
 
 .sum-label {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--ink-4);
   letter-spacing: 0.04em;
 }
 
 .sum-value {
   font-family: var(--font-display);
-  font-size: 26px;
+  font-size: var(--text-3xl);
   font-weight: 700;
   line-height: 1.1;
 }
 
 .sum-value.small {
-  font-size: 18px;
+  font-size: var(--text-lg);
 }
 
 .sum-unit {
-  font-size: 11px;
+  font-size: var(--text-xs);
   color: var(--ink-4);
 }
 
@@ -673,12 +658,12 @@ h1 {
   gap: 1px;
   background: var(--paper-2);
   border: 1px solid var(--line);
-  margin-top: 20px;
+  margin-top: var(--space-5);
 }
 
 .brand {
   background: var(--paper-2);
-  padding: 13px 15px;
+  padding: var(--space-3) var(--space-4);
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -686,19 +671,19 @@ h1 {
 }
 
 .brand-name {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--ink-3);
 }
 
 .brand-price {
   font-family: var(--font-display);
-  font-size: 23px;
+  font-size: var(--text-2xl);
   font-weight: 700;
   line-height: 1.2;
 }
 
 .brand-delta {
-  font-size: 11px;
+  font-size: var(--text-xs);
 }
 
 .brand-delta.up {
@@ -715,44 +700,44 @@ h1 {
 
 /* 四大行卡片 */
 .bank-block {
-  margin-top: 24px;
+  margin-top: var(--space-5);
   background: var(--paper-2);
   border: 1px solid var(--line);
   border-left: 2px solid var(--oil);
-  padding: 16px 18px;
+  padding: var(--space-4) var(--space-4);
 }
 
 .bank-head {
   display: flex;
   align-items: baseline;
-  gap: 14px;
+  gap: var(--space-3);
   flex-wrap: wrap;
-  margin-bottom: 14px;
+  margin-bottom: var(--space-3);
 }
 
 .bank-head h3 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 14.5px;
+  font-size: var(--text-md);
   letter-spacing: 0.06em;
 }
 
 .bank-hint {
-  font-size: 11px;
+  font-size: var(--text-xs);
   color: var(--ink-4);
 }
 
 .bank-cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 10px;
+  gap: var(--space-2);
 }
 
 .bank-card {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 13px 14px;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-3);
   border: 1px solid var(--line);
   background: var(--paper-2);
   border-radius: var(--radius);
@@ -773,26 +758,26 @@ h1 {
 .bc-top {
   display: flex;
   align-items: baseline;
-  gap: 8px;
+  gap: var(--space-2);
   flex-wrap: wrap;
 }
 
 .bc-name {
   font-family: var(--font-display);
-  font-size: 17px;
+  font-size: var(--text-lg);
   font-weight: 700;
   letter-spacing: 0.04em;
 }
 
 .bc-product {
-  font-size: 10.5px;
+  font-size: var(--text-xs);
   color: var(--ink-4);
 }
 
 .bc-prices {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: var(--space-2);
 }
 
 .bc-item {
@@ -802,20 +787,20 @@ h1 {
 }
 
 .bc-label {
-  font-size: 10.5px;
+  font-size: var(--text-xs);
   color: var(--ink-4);
   letter-spacing: 0.04em;
 }
 
 .bc-buy {
-  font-size: 21px;
+  font-size: var(--text-xl);
   font-weight: 700;
   color: var(--ink);
   line-height: 1.15;
 }
 
 .bc-sell {
-  font-size: 18px;
+  font-size: var(--text-lg);
   color: var(--ink-2);
   line-height: 1.3;
 }
@@ -828,7 +813,7 @@ h1 {
   font-size: 9px;
   color: var(--ink-4);
   border: 1px solid var(--line);
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
   vertical-align: 2px;
 }
 
@@ -836,18 +821,18 @@ h1 {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 8px;
-  padding-top: 6px;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
   border-top: 1px dotted var(--line);
 }
 
 .bc-spread {
-  font-size: 11px;
+  font-size: var(--text-xs);
   color: var(--ink-4);
 }
 
 .bc-change {
-  font-size: 12px;
+  font-size: var(--text-sm);
 }
 
 .bc-change.up {
@@ -863,72 +848,68 @@ h1 {
 }
 
 .bc-fee {
-  font-size: 10.5px;
+  font-size: var(--text-xs);
   line-height: 1.5;
   color: var(--ink-4);
 }
 
 .bank-note {
-  margin: 12px 0 0;
-  font-size: 11px;
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-xs);
   color: var(--ink-4);
   line-height: 1.7;
 }
 
 .cn-chart-section {
-  margin-top: 38px;
+  margin-top: var(--space-7);
 }
 
+/* 三种切换控件统一为下划线 tab 风格 */
 .bank-tabs {
   display: flex;
-  gap: 6px;
-  margin-bottom: 16px;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
   flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
 }
 
 .bank-tab {
-  padding: 6px 16px;
-  border: 1px solid var(--line);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-bottom: 2px solid transparent;
   background: transparent;
   color: var(--ink-3);
-  border-radius: 2px;
-  font-size: 13px;
+  font-size: var(--text-sm);
   cursor: pointer;
-  transition: all 0.15s;
+  transition: color 0.15s, border-color 0.15s;
+  margin-bottom: -1px;
 }
 
 .bank-tab:hover {
-  border-color: var(--ink-3);
   color: var(--ink);
 }
 
 .bank-tab.on {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--paper-2);
+  color: var(--ink);
+  border-bottom-color: var(--gold);
+  font-weight: 600;
 }
 
 .mode-switch {
   margin-left: auto;
   display: flex;
-  gap: 0;
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  overflow: hidden;
+  gap: var(--space-1);
 }
 
 .mode {
-  padding: 5px 16px;
+  padding: var(--space-1) var(--space-3);
   border: 0;
+  border-bottom: 2px solid transparent;
   background: transparent;
   color: var(--ink-3);
-  font-size: 12.5px;
+  font-size: var(--text-sm);
   cursor: pointer;
-  transition: background 0.15s, color 0.15s;
-}
-
-.mode + .mode {
-  border-left: 1px solid var(--line);
+  transition: color 0.15s, border-color 0.15s;
 }
 
 .mode:hover {
@@ -936,20 +917,21 @@ h1 {
 }
 
 .mode.on {
-  background: var(--ink);
-  color: var(--paper-2);
+  color: var(--ink);
+  border-bottom-color: var(--gold);
+  font-weight: 600;
 }
 
 .mode-switch + .ranges {
-  margin-left: 10px;
+  margin-left: var(--space-4);
 }
 
 .quote-status {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 14px;
-  font-size: 11.5px;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  font-size: var(--text-xs);
   color: var(--ink-4);
   flex-wrap: wrap;
 }
@@ -960,9 +942,9 @@ h1 {
 
 .qs-live,
 .qs-closed {
-  padding: 1px 8px;
-  border-radius: 2px;
-  font-size: 10.5px;
+  padding: 1px var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
   letter-spacing: 0.04em;
 }
 
@@ -977,24 +959,24 @@ h1 {
 }
 
 .closed-note {
-  margin: 0 0 16px;
-  padding: 10px 14px;
+  margin: 0 0 var(--space-4);
+  padding: var(--space-2) var(--space-3);
   background: var(--tint-warn);
   border-left: 2px solid var(--gold);
-  font-size: 12px;
+  font-size: var(--text-sm);
   line-height: 1.7;
   color: var(--ink-2);
 }
 
 .bc-time {
-  font-size: 10px;
+  font-size: var(--text-xs);
   color: var(--ink-4);
   font-family: var(--font-num);
 }
 
 .cn-note {
-  margin: 16px 0 0;
-  font-size: 11.5px;
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-xs);
   line-height: 1.75;
   color: var(--ink-4);
   max-width: 76ch;
@@ -1003,16 +985,16 @@ h1 {
 .ranges {
   margin-left: auto;
   display: flex;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .range {
-  padding: 4px 12px;
-  border: 1px solid transparent;
+  padding: var(--space-1) var(--space-3);
+  border: 0;
+  border-bottom: 2px solid transparent;
   background: transparent;
   color: var(--ink-3);
-  font-size: 12.5px;
-  border-radius: 2px;
+  font-size: var(--text-sm);
   cursor: pointer;
   transition: color 0.15s, border-color 0.15s;
 }
@@ -1022,15 +1004,16 @@ h1 {
 }
 
 .range.on {
-  border-color: var(--ink);
   color: var(--ink);
+  border-bottom-color: var(--gold);
+  font-weight: 600;
 }
 
 .chart-stats {
   display: flex;
   flex-wrap: wrap;
-  gap: 36px;
-  padding: 4px 0 18px;
+  gap: var(--space-6);
+  padding: var(--space-1) 0 var(--space-4);
 }
 
 .stat {
@@ -1040,18 +1023,18 @@ h1 {
 }
 
 .stat-label {
-  font-size: 11.5px;
+  font-size: var(--text-xs);
   color: var(--ink-4);
   letter-spacing: 0.05em;
 }
 
 .stat-value {
-  font-size: 19px;
+  font-size: var(--text-xl);
   font-weight: 600;
 }
 
 .stat-value small {
-  font-size: 11.5px;
+  font-size: var(--text-xs);
   font-weight: 400;
 }
 
@@ -1064,31 +1047,31 @@ h1 {
 }
 
 .explain {
-  margin-top: 40px;
-  padding: 20px 24px;
+  margin-top: var(--space-7);
+  padding: var(--space-5) var(--space-6);
   background: var(--paper-2);
   border-left: 3px solid var(--gold);
   max-width: 72ch;
 }
 
 .explain h3 {
-  margin: 0 0 8px;
+  margin: 0 0 var(--space-2);
   font-family: var(--font-display);
-  font-size: 15px;
+  font-size: var(--text-md);
   letter-spacing: 0.08em;
 }
 
 .explain p {
   margin: 0;
-  font-size: 13.5px;
+  font-size: var(--text-md);
   line-height: 1.85;
   color: var(--ink-2);
 }
 
-@media (max-width: 760px) {
+@media (max-width: 840px) {
   .quote-band {
     grid-template-columns: 1fr;
-    gap: 22px;
+    gap: var(--space-5);
   }
   .facts {
     grid-template-columns: 1fr 1fr;
@@ -1096,54 +1079,47 @@ h1 {
   .ranges {
     width: 100%;
     margin-left: 0;
-    margin-top: 8px;
+    margin-top: var(--space-2);
     flex-wrap: wrap;
   }
   .section-head {
     flex-wrap: wrap;
   }
   .chart-stats {
-    gap: 22px;
+    gap: var(--space-5);
   }
   .cn-summary {
-    gap: 14px 24px;
+    gap: var(--space-3) var(--space-5);
   }
   .cn-grid {
     grid-template-columns: 1fr 1fr;
   }
-  .bank-row {
-    flex-direction: column;
-    gap: 10px;
-  }
-}
-
-@media (max-width: 760px) {
   .bank-cards {
     grid-template-columns: 1fr;
   }
   .bc-buy {
-    font-size: 24px;
+    font-size: var(--text-2xl);
   }
   .bc-sell {
-    font-size: 20px;
+    font-size: var(--text-xl);
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 560px) {
   .cn-grid {
     grid-template-columns: 1fr;
   }
   .brand {
     flex-direction: row;
     align-items: baseline;
-    gap: 10px;
+    gap: var(--space-2);
     flex-wrap: wrap;
   }
   .brand-name {
     min-width: 68px;
   }
   .brand-price {
-    font-size: 20px;
+    font-size: var(--text-xl);
   }
   .brand-delta {
     margin-left: auto;

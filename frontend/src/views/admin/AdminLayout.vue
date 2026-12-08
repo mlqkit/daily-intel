@@ -210,7 +210,7 @@ onUnmounted(() => {
   min-height: 100vh;
   display: grid;
   place-items: center;
-  padding: 60px 20px;
+  padding: var(--space-7) var(--space-5);
   background: var(--admin-bg);
 }
 
@@ -220,15 +220,15 @@ onUnmounted(() => {
   background: var(--admin-surface);
   border: 1px solid var(--line);
   border-top: 3px solid var(--ink);
-  padding: 30px 32px 32px;
+  padding: var(--space-5) var(--space-6) var(--space-6);
 }
 
 .gate-brand {
   display: flex;
   align-items: center;
-  gap: 11px;
-  padding-bottom: 18px;
-  margin-bottom: 22px;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+  margin-bottom: var(--space-5);
   border-bottom: 1px solid var(--line);
 }
 
@@ -236,34 +236,34 @@ onUnmounted(() => {
   width: 40px;
   height: 40px;
   object-fit: cover;
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
   flex: none;
 }
 
 .gate-brand b {
   display: block;
   font-family: var(--font-display);
-  font-size: 17px;
+  font-size: var(--text-lg);
   letter-spacing: 0.16em;
 }
 
 .gate-brand i {
   font-style: normal;
-  font-size: 10.5px;
+  font-size: var(--text-xs);
   color: var(--ink-4);
   letter-spacing: 0.2em;
 }
 
 .gate-card h1 {
-  margin: 0 0 10px;
+  margin: 0 0 var(--space-2);
   font-family: var(--font-display);
-  font-size: 26px;
+  font-size: var(--text-2xl);
   letter-spacing: 0.05em;
 }
 
 .desc {
-  margin: 0 0 22px;
-  font-size: 12.5px;
+  margin: 0 0 var(--space-5);
+  font-size: var(--text-sm);
   line-height: 1.75;
   color: var(--ink-3);
 }
@@ -272,13 +272,13 @@ onUnmounted(() => {
   font-family: var(--font-num);
   background: var(--admin-subtle);
   padding: 1px 5px;
-  border-radius: 2px;
-  font-size: 11.5px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
 }
 
 .gate-form {
   display: flex;
-  gap: 10px;
+  gap: var(--space-2);
 }
 
 .gate-form :deep(.el-input) {
@@ -291,8 +291,8 @@ onUnmounted(() => {
 }
 
 .err {
-  margin: 12px 0 0;
-  font-size: 12.5px;
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-sm);
   color: var(--up);
 }
 
@@ -300,8 +300,8 @@ onUnmounted(() => {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  margin-top: 22px;
-  font-size: 12.5px;
+  margin-top: var(--space-5);
+  font-size: var(--text-sm);
   color: var(--ink-3);
   transition: color 0.15s;
 }
@@ -316,19 +316,25 @@ onUnmounted(() => {
 }
 
 /* ---------- 布局 ---------- */
-/* 管理端是桌面工作台，不做响应式：窄屏保持桌面布局并横向滚动 */
+/* 管理端是桌面工作台，窄屏保持桌面布局并横向滚动；900px-1100px 收窄侧栏 */
 .admin {
   display: grid;
   grid-template-columns: 248px minmax(0, 1fr);
   min-height: 100vh;
-  min-width: 1120px;
+  min-width: 900px;
   background: var(--admin-bg);
+}
+
+@media (max-width: 1100px) {
+  .admin {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
 }
 
 .side {
   background: var(--admin-bg);
   color: var(--ink-2);
-  padding: 20px 14px 18px;
+  padding: var(--space-4) var(--space-3) var(--space-4);
   display: flex;
   flex-direction: column;
   position: sticky;
@@ -340,10 +346,10 @@ onUnmounted(() => {
 .side-head {
   display: flex;
   align-items: center;
-  gap: 11px;
-  padding: 2px 8px 20px;
+  gap: var(--space-3);
+  padding: 2px var(--space-2) var(--space-4);
   border-bottom: 1px solid var(--line);
-  margin-bottom: 22px;
+  margin-bottom: var(--space-5);
 }
 
 .side-head .mark {
@@ -351,7 +357,7 @@ onUnmounted(() => {
   height: 36px;
   display: block;
   object-fit: cover;
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
   flex: none;
 }
 
@@ -359,22 +365,22 @@ onUnmounted(() => {
   display: block;
   color: var(--ink);
   font-family: var(--font-display);
-  font-size: 17px;
+  font-size: var(--text-lg);
   line-height: 1.2;
   letter-spacing: 0.14em;
 }
 
 .side-title i {
   font-style: normal;
-  font-size: 10.5px;
+  font-size: var(--text-xs);
   color: var(--ink-4);
   letter-spacing: 0.16em;
 }
 
 .side-label {
-  margin: 0 8px 8px;
+  margin: 0 var(--space-2) var(--space-2);
   font-family: var(--font-display);
-  font-size: 10.5px;
+  font-size: var(--text-xs);
   color: var(--ink-4);
   letter-spacing: 0.3em;
 }
@@ -390,9 +396,9 @@ onUnmounted(() => {
   display: grid;
   grid-template-columns: 32px minmax(0, 1fr);
   align-items: center;
-  gap: 11px;
-  padding: 9px 10px 9px 12px;
-  border-radius: 2px;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
   transition: background 0.18s;
 }
 
@@ -416,11 +422,11 @@ onUnmounted(() => {
 }
 
 .side-link.on::before {
-  background: var(--gold);
+  background: var(--flash);
 }
 
 .side :focus-visible {
-  outline-color: var(--gold);
+  outline-color: var(--flash);
 }
 
 .side-ico {
@@ -429,7 +435,7 @@ onUnmounted(() => {
   display: grid;
   place-items: center;
   border: 1px solid var(--line);
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
   background: var(--admin-bg);
   color: var(--ink-4);
   transition: color 0.18s, border-color 0.18s;
@@ -456,14 +462,14 @@ onUnmounted(() => {
 }
 
 .side-text .label {
-  font-size: 13.5px;
+  font-size: var(--text-sm);
   line-height: 1.45;
   color: var(--ink-2);
   letter-spacing: 0.04em;
 }
 
 .side-text .hint {
-  font-size: 11px;
+  font-size: var(--text-xs);
   line-height: 1.5;
   color: var(--ink-4);
   letter-spacing: 0.03em;
@@ -479,19 +485,19 @@ onUnmounted(() => {
 
 /* 会话信息 */
 .side-meta {
-  margin-top: 24px;
-  padding: 14px 12px;
+  margin-top: var(--space-5);
+  padding: var(--space-3);
   border: 1px solid var(--line);
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
   background: var(--admin-subtle);
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: var(--space-2);
 }
 
 .meta-label {
   font-family: var(--font-display);
-  font-size: 10.5px;
+  font-size: var(--text-xs);
   color: var(--ink-4);
   letter-spacing: 0.24em;
 }
@@ -499,8 +505,8 @@ onUnmounted(() => {
 .meta-line {
   display: flex;
   align-items: center;
-  gap: 7px;
-  font-size: 11.5px;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
   color: var(--ink-2);
   letter-spacing: 0.02em;
 }
@@ -519,22 +525,22 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding-top: 14px;
+  padding-top: var(--space-3);
   border-top: 1px solid var(--line);
 }
 
 .side-action {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: var(--space-2);
   text-align: left;
-  padding: 8px 12px;
+  padding: var(--space-2) var(--space-3);
   background: transparent;
   border: 0;
   color: var(--ink-3);
-  font-size: 12px;
+  font-size: var(--text-sm);
   cursor: pointer;
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
   transition: background 0.18s, color 0.18s;
 }
 
@@ -564,8 +570,8 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  padding: 0 36px;
+  gap: var(--space-5);
+  padding: 0 var(--space-6);
   background: var(--admin-bg);
   border-bottom: 1px solid var(--line);
 }
@@ -573,8 +579,8 @@ onUnmounted(() => {
 .crumb {
   display: flex;
   align-items: center;
-  gap: 9px;
-  font-size: 12px;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
   letter-spacing: 0.05em;
   color: var(--ink-4);
 }
@@ -591,8 +597,8 @@ onUnmounted(() => {
 .clock {
   display: flex;
   align-items: center;
-  gap: 7px;
-  font-size: 11.5px;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
   color: var(--ink-3);
   letter-spacing: 0.03em;
 }
@@ -604,7 +610,7 @@ onUnmounted(() => {
 }
 
 .content {
-  padding: 30px 36px 64px;
+  padding: var(--space-5) var(--space-6) var(--space-8);
   min-width: 0;
 }
 </style>

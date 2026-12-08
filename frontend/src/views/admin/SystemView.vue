@@ -161,37 +161,37 @@ onMounted(load)
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 20px;
+  gap: var(--space-5);
   border-bottom: 2px solid var(--ink);
-  padding-bottom: 14px;
-  margin-bottom: 20px;
+  padding-bottom: var(--space-3);
+  margin-bottom: var(--space-5);
   flex-wrap: wrap;
 }
 
 h1 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 26px;
+  font-size: var(--text-2xl);
   letter-spacing: 0.05em;
 }
 
 .sub {
-  margin: 5px 0 0;
-  font-size: 12px;
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
   color: var(--ink-4);
 }
 
 .page-alert {
-  margin-bottom: 16px;
+  margin-bottom: var(--space-4);
 }
 
 .info-desc {
-  margin-bottom: 20px;
+  margin-bottom: var(--space-5);
 }
 
 .info-desc :deep(.el-descriptions__label) {
   width: 88px;
-  font-size: 11.5px;
+  font-size: var(--text-xs);
   font-weight: 500;
   color: var(--ink-4);
   background: var(--admin-subtle);
@@ -199,36 +199,36 @@ h1 {
 
 .info-desc :deep(.el-descriptions__content) {
   color: var(--ink);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .info-desc :deep(.el-descriptions__cell) {
-  padding: 10px 14px;
+  padding: var(--space-2) var(--space-3);
 }
 
 .panel {
   background: var(--admin-surface);
   border: 1px solid var(--line);
-  padding: 16px 18px;
-  margin-bottom: 20px;
+  padding: var(--space-4);
+  margin-bottom: var(--space-5);
 }
 
 .panel-head {
   display: flex;
   align-items: baseline;
-  gap: 10px;
-  margin-bottom: 14px;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
 }
 
 .panel-head h2 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 15px;
+  font-size: var(--text-md);
   letter-spacing: 0.06em;
 }
 
 .panel-sub {
-  font-size: 11px;
+  font-size: var(--text-xs);
   color: var(--ink-4);
 }
 
@@ -242,7 +242,7 @@ h1 {
 
 .count {
   background: var(--admin-surface);
-  padding: 12px 14px;
+  padding: var(--space-3);
 }
 
 .count :deep(.el-statistic__head) {
@@ -251,30 +251,35 @@ h1 {
 
 .count :deep(.el-statistic__number) {
   font-family: var(--font-num);
-  font-size: 21px;
+  font-size: var(--text-2xl);
   font-weight: 600;
   color: var(--ink);
   letter-spacing: -0.01em;
 }
 
 .count-label {
-  font-size: 11px;
+  font-size: var(--text-xs);
   color: var(--ink-4);
 }
 
 .tasks {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 10px;
+  gap: var(--space-2);
 }
 
 .task {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 11px 14px;
+  gap: var(--space-3);
+  padding: var(--space-3);
   border: 1px solid var(--line-soft);
+  transition: border-color 0.2s;
+}
+
+.task:hover {
+  border-color: var(--ink-4);
 }
 
 .task-info {
@@ -285,17 +290,17 @@ h1 {
 }
 
 .task-label {
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .task-desc {
-  font-size: 11px;
+  font-size: var(--text-xs);
   color: var(--ink-4);
 }
 
 .task :deep(.el-button) {
   flex: none;
-  font-size: 12px;
+  font-size: var(--text-sm);
 }
 
 .tips-alert {
@@ -303,9 +308,9 @@ h1 {
 }
 
 .tips {
-  margin: 8px 0 0;
-  padding-left: 18px;
-  font-size: 12.5px;
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-4);
+  font-size: var(--text-sm);
   line-height: 1.85;
   color: var(--ink-2);
 }
@@ -314,11 +319,11 @@ h1 {
   font-family: var(--font-num);
   background: var(--admin-subtle);
   padding: 1px 5px;
-  border-radius: 2px;
-  font-size: 11.5px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
 }
 
 :deep(.el-skeleton) {
-  padding: 6px 0;
+  padding: var(--space-2) 0;
 }
 </style>

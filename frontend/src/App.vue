@@ -40,12 +40,12 @@ main {
   place-items: center;
   width: 46px;
   height: 46px;
-  background: rgba(21, 25, 30, 0.86);
+  background: rgba(15, 20, 26, 0.86);
   color: var(--on-ink-strong);
-  font-size: 10.5px;
+  font-size: var(--text-xs);
   line-height: 1.3;
   text-align: center;
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
   letter-spacing: 0.02em;
 }
 </style>
