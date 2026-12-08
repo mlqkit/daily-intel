@@ -1,5 +1,5 @@
 # 前端镜像：多阶段构建，产物交给容器内 nginx 托管
-FROM node:20-alpine AS build
+FROM node:22-alpine AS build
 WORKDIR /app
 
 COPY package.json package-lock.json ./
