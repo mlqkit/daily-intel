@@ -2,16 +2,19 @@ from datetime import datetime
 
 from sqlalchemy import (
     Boolean,
+    Column,
     DateTime,
     Float,
+    ForeignKey,
     Index,
     Integer,
     String,
+    Table,
     Text,
     UniqueConstraint,
 )
 from sqlalchemy.dialects.mysql import LONGTEXT
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base
 from .utils.timeutil import now as tz_now
@@ -33,23 +36,109 @@ class NewsFlash(Base):
 
 
 class Deal(Base):
-    """羊毛福利。fingerprint 用于跨源去重。"""
+    """福利条目：kind=deal 为电商优惠（自动采集），kind=freebie 为白嫖资源（手工录入）。"""
 
     __tablename__ = "deal"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     external_id: Mapped[str] = mapped_column(String(64), unique=True, index=True)
     fingerprint: Mapped[str] = mapped_column(String(40), index=True, default="")
+    kind: Mapped[str] = mapped_column(String(16), default="deal", index=True)
     title: Mapped[str] = mapped_column(String(512))
     price: Mapped[float | None] = mapped_column(Float, nullable=True)
     price_text: Mapped[str] = mapped_column(String(128), default="")
+    original_price: Mapped[float | None] = mapped_column(Float, nullable=True)
+    coupon_amount: Mapped[float | None] = mapped_column(Float, nullable=True)
     mall: Mapped[str] = mapped_column(String(64), default="")
+    shop_name: Mapped[str] = mapped_column(String(128), default="")
     category: Mapped[str] = mapped_column(String(64), default="")
+    category_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
     image: Mapped[str] = mapped_column(String(512), default="")
     url: Mapped[str] = mapped_column(String(512), default="")
+    affiliate_url: Mapped[str] = mapped_column(String(1024), default="")
     summary: Mapped[str] = mapped_column(LONGTEXT, default="")
+    commission_rate: Mapped[float | None] = mapped_column(Float, nullable=True)
+    coupon_start: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    coupon_end: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    start_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    end_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    status: Mapped[str] = mapped_column(String(16), default="active", index=True)
+    is_manual: Mapped[bool] = mapped_column(Boolean, default=False)
+    extra: Mapped[str | None] = mapped_column(LONGTEXT, nullable=True)
     source: Mapped[str] = mapped_column(String(32), default="zhizhizhi")
     published_at: Mapped[datetime] = mapped_column(DateTime, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=tz_now)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime, default=tz_now, onupdate=tz_now
+    )
+
+    tags: Mapped[list["DealTag"]] = relationship(
+        secondary="deal_tag_link", lazy="selectin"
+    )
+
+
+deal_tag_link = Table(
+    "deal_tag_link",
+    Base.metadata,
+    Column("deal_id", Integer, ForeignKey("deal.id", ondelete="CASCADE"), primary_key=True),
+    Column("tag_id", Integer, ForeignKey("deal_tag.id", ondelete="CASCADE"), primary_key=True),
+)
+
+
+class DealCategory(Base):
+    """福利分类，后台可增删改。kind 为空表示两类通用。"""
+
+    __tablename__ = "deal_category"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    name: Mapped[str] = mapped_column(String(32), unique=True, index=True)
+    kind: Mapped[str] = mapped_column(String(16), default="")
+    sort: Mapped[int] = mapped_column(Integer, default=0)
+    enabled: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=tz_now)
+
+
+class DealTag(Base):
+    """福利标签，多对多挂到条目上。"""
+
+    __tablename__ = "deal_tag"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    name: Mapped[str] = mapped_column(String(32), unique=True, index=True)
+    color: Mapped[str] = mapped_column(String(16), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=tz_now)
+
+
+class AppSetting(Base):
+    """运行期配置（键值对），如福利源凭证，后台可改，无需改 .env。"""
+
+    __tablename__ = "app_setting"
+
+    key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    value: Mapped[str] = mapped_column(Text, default="")
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime, default=tz_now, onupdate=tz_now
+    )
+
+
+class DealClick(Base):
+    """福利点击明细：按天 + 平台统计点击次数与去重人数。"""
+
+    __tablename__ = "deal_click"
+    __table_args__ = (Index("ix_click_date_platform", "click_date", "platform"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    deal_id: Mapped[int] = mapped_column(Integer, index=True)
+    platform: Mapped[str] = mapped_column(String(64), default="")
+    source: Mapped[str] = mapped_column(String(32), default="")
+    kind: Mapped[str] = mapped_column(String(16), default="")
+    device: Mapped[str] = mapped_column(String(16), default="")
+    browser: Mapped[str] = mapped_column(String(32), default="")
+    os: Mapped[str] = mapped_column(String(32), default="")
+    visitor_id: Mapped[str] = mapped_column(String(64), index=True)
+    ip: Mapped[str] = mapped_column(String(64), default="")
+    referrer: Mapped[str] = mapped_column(String(512), default="")
+    click_date: Mapped[str] = mapped_column(String(10), index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=tz_now)
 
 

@@ -67,3 +67,16 @@ export function reportPageView(path) {
     /* 上报失败不影响页面 */
   }
 }
+
+export function reportDealClick(dealId) {
+  if (!dealId) return
+  try {
+    fetch(`/api/deals/${dealId}/click`, {
+      method: 'POST',
+      headers: { 'X-Visitor-Id': getVisitorId() },
+      keepalive: true,
+    }).catch(() => {})
+  } catch {
+    /* 上报失败不影响跳转 */
+  }
+}

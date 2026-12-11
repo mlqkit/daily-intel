@@ -73,6 +73,25 @@ export const adminApi = {
   rssArticles: (params) => http.get('/admin/rss/articles', { params }),
   deleteRssArticle: (id) => http.delete(`/admin/rss/articles/${id}`),
 
+  deals: (params) => http.get('/admin/deals', { params }),
+  createDeal: (payload) => http.post('/admin/deals', payload),
+  updateDeal: (id, payload) => http.patch(`/admin/deals/${id}`, payload),
+  deleteDeal: (id) => http.delete(`/admin/deals/${id}`),
+  collectDeals: (source) => http.post('/admin/deals/collect', null, { params: { source } }),
+
+  dealCategories: () => http.get('/admin/deal-categories'),
+  createDealCategory: (payload) => http.post('/admin/deal-categories', payload),
+  updateDealCategory: (id, payload) => http.patch(`/admin/deal-categories/${id}`, payload),
+  deleteDealCategory: (id) => http.delete(`/admin/deal-categories/${id}`),
+
+  dealTags: () => http.get('/admin/deal-tags'),
+  createDealTag: (payload) => http.post('/admin/deal-tags', payload),
+  deleteDealTag: (id) => http.delete(`/admin/deal-tags/${id}`),
+
+  dealConfig: () => http.get('/admin/deal-config'),
+  saveDealConfig: (payload) => http.put('/admin/deal-config', payload),
+  dealClickStats: (days = 14) => http.get('/admin/deal-clicks/stats', { params: { days } }),
+
   collect: (task) => http.post('/admin/collect', null, { params: { task } }),
 }
 

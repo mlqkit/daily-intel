@@ -9,8 +9,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .config import get_settings
 from .db import SessionLocal, ensure_database, init_models
-from .models import GeoCache, RssSource
-from .routers import admin, deals, flash, fuel, market, rss, stats
+from .models import DealCategory, GeoCache, RssSource
+from .routers import admin, admin_deals, deals, flash, fuel, market, rss, stats
 from .services import collector, tracking
 from .utils.timeutil import now, setup_logging
 
@@ -35,6 +35,27 @@ DEFAULT_RSS_SOURCES = [
     {"name": "开源中国", "url": "https://www.oschina.net/news/rss", "category": "技术"},
 ]
 
+# 福利分类种子：deal=网购优惠，freebie=白嫖资源，后台可改
+DEFAULT_DEAL_CATEGORIES = [
+    {"name": "数码", "kind": "deal", "sort": 10},
+    {"name": "家电", "kind": "deal", "sort": 20},
+    {"name": "食品", "kind": "deal", "sort": 30},
+    {"name": "服饰", "kind": "deal", "sort": 40},
+    {"name": "日用", "kind": "deal", "sort": 50},
+    {"name": "美妆", "kind": "deal", "sort": 60},
+    {"name": "母婴", "kind": "deal", "sort": 70},
+    {"name": "图书", "kind": "deal", "sort": 80},
+    {"name": "域名", "kind": "freebie", "sort": 110},
+    {"name": "服务器", "kind": "freebie", "sort": 120},
+    {"name": "VPS", "kind": "freebie", "sort": 130},
+    {"name": "云资源", "kind": "freebie", "sort": 140},
+    {"name": "软件", "kind": "freebie", "sort": 150},
+    {"name": "会员", "kind": "freebie", "sort": 160},
+    {"name": "流量", "kind": "freebie", "sort": 170},
+    {"name": "学习", "kind": "freebie", "sort": 180},
+    {"name": "API额度", "kind": "freebie", "sort": 190},
+]
+
 
 def seed_rss_sources() -> None:
     db = SessionLocal()
@@ -43,6 +64,17 @@ def seed_rss_sources() -> None:
             db.add_all([RssSource(**item) for item in DEFAULT_RSS_SOURCES])
             db.commit()
             log.info("seeded %s default rss sources", len(DEFAULT_RSS_SOURCES))
+    finally:
+        db.close()
+
+
+def seed_deal_categories() -> None:
+    db = SessionLocal()
+    try:
+        if db.query(DealCategory).count() == 0:
+            db.add_all([DealCategory(**item) for item in DEFAULT_DEAL_CATEGORIES])
+            db.commit()
+            log.info("seeded %s deal categories", len(DEFAULT_DEAL_CATEGORIES))
     finally:
         db.close()
 
@@ -68,6 +100,7 @@ async def lifespan(app: FastAPI):
     ensure_database()
     init_models()
     seed_rss_sources()
+    seed_deal_categories()
     backfilled = collector.backfill_deal_fingerprints()
     if backfilled:
         log.info("backfilled %s deal fingerprints", backfilled)
@@ -118,6 +151,7 @@ app.include_router(rss.router)
 app.include_router(rss.admin)
 app.include_router(stats.router)
 app.include_router(admin.router)
+app.include_router(admin_deals.router)
 
 
 @app.post("/api/track")

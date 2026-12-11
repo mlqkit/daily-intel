@@ -22,6 +22,7 @@ from ..models import (
 from ..utils.timeutil import now
 from .collectors import deals, flash, fuel, gold_cn, kline, quotes
 from .collectors import rss as rss_collector
+from .deal_config import load_deal_config
 from .dedupe import fingerprint, is_duplicate_title
 
 log = logging.getLogger("collector")
@@ -43,9 +44,8 @@ def _collect_flash(db: Session) -> int:
     return len(new)
 
 
-def _collect_deals(db: Session) -> int:
+def _ingest_deals(db: Session, items: list[dict]) -> int:
     """跨源去重：external_id 去重 + 指纹去重 + 近似标题兜底。"""
-    items = deals.fetch_deals()
     if not items:
         return 0
 
@@ -74,6 +74,32 @@ def _collect_deals(db: Session) -> int:
 
     db.commit()
     return added
+
+
+def _expire_deals(db: Session) -> int:
+    """把已过领取/活动截止时间的条目置为 expired。"""
+    changed = (
+        db.query(Deal)
+        .filter(Deal.status == "active", Deal.end_at.isnot(None), Deal.end_at < now())
+        .update({"status": "expired"}, synchronize_session=False)
+    )
+    db.commit()
+    return changed
+
+
+def _collect_deals(db: Session) -> int:
+    """拉取所有启用的福利源入库，并顺带清理过期条目。"""
+    _expire_deals(db)
+    cfg = load_deal_config(db)
+    return _ingest_deals(db, deals.fetch_deals(config=cfg))
+
+
+def collect_deals_source(db: Session, source: str) -> int:
+    """只采集某个福利源，供管理端按源手动触发。"""
+    if source not in deals.ADAPTERS:
+        raise ValueError(f"未知福利源：{source}")
+    cfg = load_deal_config(db)
+    return _ingest_deals(db, deals.fetch_deals(sources=[source], config=cfg))
 
 
 def _collect_quotes(db: Session) -> int:

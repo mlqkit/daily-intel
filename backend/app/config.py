@@ -1,4 +1,5 @@
 from functools import lru_cache
+from urllib.parse import quote_plus
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -35,17 +36,34 @@ class Settings(BaseSettings):
     track_enabled: bool = True
     track_skip_prefixes: str = "/api/admin,/assets,/@vite,/favicon"
 
+    # ---- 福利采集源 ----
+    # 启用的采集源，逗号分隔：zhizhizhi / taobao / pdd
+    deals_sources: str = "zhizhizhi,taobao,pdd"
+    # 淘宝联盟开放平台（TOP）
+    tbk_app_key: str = ""
+    tbk_app_secret: str = ""
+    tbk_pid: str = ""
+    tbk_adzone_id: str = ""
+    # 多多进宝（拼多多联盟）
+    pdd_client_id: str = ""
+    pdd_client_secret: str = ""
+    pdd_pid: str = ""
+
+    @property
+    def deals_source_list(self) -> list[str]:
+        return [s.strip() for s in self.deals_sources.split(",") if s.strip()]
+
     @property
     def server_url(self) -> str:
         return (
-            f"mysql+pymysql://{self.db_user}:{self.db_password}"
+            f"mysql+pymysql://{quote_plus(self.db_user)}:{quote_plus(self.db_password)}"
             f"@{self.db_host}:{self.db_port}/{self.db_name}?charset={self.db_charset}"
         )
 
     @property
     def server_url_no_db(self) -> str:
         return (
-            f"mysql+pymysql://{self.db_user}:{self.db_password}"
+            f"mysql+pymysql://{quote_plus(self.db_user)}:{quote_plus(self.db_password)}"
             f"@{self.db_host}:{self.db_port}/?charset={self.db_charset}"
         )
 

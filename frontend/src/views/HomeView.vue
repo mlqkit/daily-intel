@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { api } from '../api'
 import { clockTime, dayLabel, money, timeAgo } from '../utils/format'
+import { reportDealClick } from '../utils/track'
 import PriceDelta from '../components/PriceDelta.vue'
 import StateBlock from '../components/StateBlock.vue'
 
@@ -192,7 +193,7 @@ onMounted(() => {
         >
           <ul class="deal-list">
             <li v-for="item in deals.items" :key="item.id" class="deal">
-              <a :href="item.url" target="_blank" rel="noopener noreferrer" class="deal-link">
+              <a :href="item.url" target="_blank" rel="noopener noreferrer" class="deal-link" @click="reportDealClick(item.id)">
                 <span class="deal-thumb">
                   <img
                     v-if="item.image"

@@ -2,15 +2,24 @@
 import { onMounted, reactive, ref } from 'vue'
 import { api } from '../api'
 import { money, timeAgo } from '../utils/format'
+import { reportDealClick } from '../utils/track'
 import StateBlock from '../components/StateBlock.vue'
 
 const state = reactive({ loading: true, error: '', items: [], total: 0 })
-const facets = reactive({ categories: [], malls: [] })
+const facets = reactive({ kinds: [], sources: [], categories: [], malls: [], tags: [] })
 const page = ref(1)
 const size = 24
+const activeKind = ref('')
 const activeCat = ref('')
 const activeMall = ref('')
+const activeTag = ref('')
 const keyword = ref('')
+
+const KIND_TABS = [
+  { key: '', label: '全部' },
+  { key: 'deal', label: '网购优惠' },
+  { key: 'freebie', label: '白嫖资源' },
+]
 
 async function load(reset = false) {
   if (reset) page.value = 1
@@ -21,8 +30,10 @@ async function load(reset = false) {
       page: page.value,
       size,
       keyword: keyword.value.trim() || undefined,
+      kind: activeKind.value || undefined,
       category: activeCat.value || undefined,
       mall: activeMall.value || undefined,
+      tag: activeTag.value || undefined,
     })
     state.items = reset ? res.items : [...state.items, ...res.items]
     state.total = res.total
@@ -36,30 +47,47 @@ async function load(reset = false) {
 async function loadFacets() {
   try {
     const res = await api.dealFacets()
-    facets.categories = res.categories
-    facets.malls = res.malls
+    facets.kinds = res.kinds || []
+    facets.sources = res.sources || []
+    facets.categories = res.categories || []
+    facets.malls = res.malls || []
+    facets.tags = res.tags || []
   } catch {
     /* 分面失败不阻塞列表 */
   }
 }
 
+function pickKind(key) {
+  activeKind.value = key
+  load(true)
+}
 function pickCat(name) {
   activeCat.value = activeCat.value === name ? '' : name
   load(true)
 }
-
 function pickMall(name) {
   activeMall.value = activeMall.value === name ? '' : name
   load(true)
 }
-
+function pickTag(name) {
+  activeTag.value = activeTag.value === name ? '' : name
+  load(true)
+}
 function search() {
   load(true)
 }
-
 function loadMore() {
   page.value += 1
   load(false)
+}
+
+function kindLabel(k) {
+  return k === 'freebie' ? '白嫖' : '优惠'
+}
+function deadline(v) {
+  if (!v) return ''
+  const d = new Date(v)
+  return `${d.getMonth() + 1}/${d.getDate()} 截止`
 }
 
 onMounted(() => {
@@ -72,23 +100,38 @@ onMounted(() => {
   <div class="shell page">
     <header class="page-head">
       <div class="titles">
-        <p class="kicker">实时好价</p>
-        <h1>羊毛福利</h1>
-        <p class="lede">全网折扣与优惠券线索，价格随时间变动，下单前请以商家页面为准。</p>
+        <p class="kicker">实时好价 · 白嫖资源</p>
+        <h1>福利中心</h1>
+        <p class="lede">全网优惠券线索与免费资源，价格与库存随时间变动，下单/领取前请以实际页面为准。</p>
       </div>
 
       <form class="search" role="search" @submit.prevent="search">
-        <input v-model="keyword" type="search" placeholder="搜商品，如 耳机" aria-label="搜索优惠" />
+        <input v-model="keyword" type="search" placeholder="搜商品或资源，如 耳机 / 域名" aria-label="搜索福利" />
         <button type="submit">搜索</button>
       </form>
     </header>
 
+    <div class="tabs" role="tablist" aria-label="类型">
+      <button
+        v-for="t in KIND_TABS"
+        :key="t.key"
+        type="button"
+        role="tab"
+        class="tab"
+        :class="{ on: activeKind === t.key }"
+        :aria-selected="activeKind === t.key"
+        @click="pickKind(t.key)"
+      >
+        {{ t.label }}
+      </button>
+    </div>
+
     <div class="filters" role="group" aria-label="筛选">
-      <div class="filter-row">
+      <div v-if="facets.categories.length" class="filter-row">
         <span class="filter-label">分类</span>
         <div class="chips">
           <button
-            v-for="c in facets.categories.slice(0, 10)"
+            v-for="c in facets.categories.slice(0, 12)"
             :key="c.name"
             type="button"
             class="chip"
@@ -100,8 +143,23 @@ onMounted(() => {
           </button>
         </div>
       </div>
+      <div v-if="facets.tags.length" class="filter-row">
+        <span class="filter-label">标签</span>
+        <div class="chips">
+          <button
+            v-for="t in facets.tags.slice(0, 12)"
+            :key="t.name"
+            type="button"
+            class="chip tag-chip"
+            :class="{ on: activeTag === t.name }"
+            @click="pickTag(t.name)"
+          >
+            #{{ t.name }}
+          </button>
+        </div>
+      </div>
       <div v-if="facets.malls.length" class="filter-row">
-        <span class="filter-label">商城</span>
+        <span class="filter-label">平台</span>
         <div class="chips">
           <button
             v-for="m in facets.malls.slice(0, 8)"
@@ -121,13 +179,13 @@ onMounted(() => {
       :loading="state.loading && !state.items.length"
       :error="state.error"
       :empty="!state.items.length"
-      empty-text="这个条件下没有优惠"
+      empty-text="这个条件下没有福利"
       :rows="6"
       @retry="load(true)"
     >
       <ul class="grid">
         <li v-for="item in state.items" :key="item.id" class="deal-card">
-          <a :href="item.url" target="_blank" rel="noopener noreferrer" class="card-link">
+          <a :href="item.url" target="_blank" rel="noopener noreferrer" class="card-link" @click="reportDealClick(item.id)">
             <div class="thumb">
               <img
                 v-if="item.image"
@@ -136,16 +194,24 @@ onMounted(() => {
                 loading="lazy"
                 referrerpolicy="no-referrer"
               />
-              <span v-else class="fallback">惠</span>
+              <span v-else class="fallback">{{ item.kind === 'freebie' ? '嫖' : '惠' }}</span>
+              <span class="badge" :class="item.kind">{{ kindLabel(item.kind) }}</span>
               <span v-if="item.mall" class="mall">{{ item.mall }}</span>
             </div>
 
             <div class="card-body">
               <h3 class="title">{{ item.title }}</h3>
               <p v-if="item.summary" class="summary">{{ item.summary }}</p>
+              <div v-if="item.tags && item.tags.length" class="tag-row">
+                <span v-for="t in item.tags.slice(0, 4)" :key="t.id" class="tag">#{{ t.name }}</span>
+              </div>
               <div class="meta">
                 <span v-if="item.price !== null" class="num price">¥{{ money(item.price) }}</span>
-                <span v-else class="price-text">{{ item.price_text }}</span>
+                <span v-else-if="item.price_text" class="price-text">{{ item.price_text }}</span>
+                <span v-else class="price-text free">免费</span>
+                <span v-if="item.original_price" class="original">¥{{ money(item.original_price) }}</span>
+                <span v-if="item.coupon_amount" class="coupon">券 ¥{{ money(item.coupon_amount) }}</span>
+                <span v-if="item.end_at" class="deadline">{{ deadline(item.end_at) }}</span>
                 <span class="time">{{ timeAgo(item.published_at) }}</span>
               </div>
             </div>
@@ -177,7 +243,7 @@ onMounted(() => {
 .page-head {
   border-bottom: 3px solid var(--deal);
   padding-bottom: var(--space-4);
-  margin-bottom: var(--space-5);
+  margin-bottom: var(--space-4);
   display: flex;
   align-items: flex-end;
   gap: var(--space-6);
@@ -198,7 +264,7 @@ onMounted(() => {
 }
 
 .search input {
-  width: 220px;
+  width: 240px;
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--line);
   border-right: 0;
@@ -220,6 +286,34 @@ onMounted(() => {
 
 .search button:hover {
   background: var(--ink-2);
+}
+
+.tabs {
+  display: flex;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.tab {
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--ink-3);
+  font-size: var(--text-md);
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.tab:hover {
+  color: var(--ink);
+}
+
+.tab.on {
+  color: var(--deal);
+  border-bottom-color: var(--deal);
+  font-weight: 600;
 }
 
 .filters {
@@ -286,7 +380,6 @@ onMounted(() => {
   gap: var(--space-6) var(--space-5);
 }
 
-/* 本页 .card 与全局卡片语义不同（无边框、顶分隔线），用别名避免冲突 */
 .deal-card {
   border-top: 1px solid var(--line);
   padding-top: var(--space-3);
@@ -322,6 +415,21 @@ onMounted(() => {
   font-family: var(--font-display);
   font-size: 34px;
   color: var(--line);
+}
+
+.badge {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 2px var(--space-2);
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+  color: var(--paper-2);
+  background: var(--deal);
+}
+
+.badge.freebie {
+  background: var(--down, #1f6b4a);
 }
 
 .mall {
@@ -368,9 +476,25 @@ onMounted(() => {
   overflow: hidden;
 }
 
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+.tag {
+  font-size: var(--text-xs);
+  color: var(--deal);
+  background: color-mix(in srgb, var(--deal) 10%, transparent);
+  padding: 1px var(--space-2);
+  border-radius: var(--radius-sm);
+}
+
 .meta {
   display: flex;
   align-items: baseline;
+  flex-wrap: wrap;
   gap: var(--space-2);
   margin-top: var(--space-2);
 }
@@ -384,6 +508,29 @@ onMounted(() => {
 .price-text {
   font-size: var(--text-sm);
   color: var(--deal);
+}
+
+.price-text.free {
+  font-weight: 600;
+}
+
+.original {
+  font-size: var(--text-xs);
+  color: var(--ink-4);
+  text-decoration: line-through;
+}
+
+.coupon {
+  font-size: var(--text-xs);
+  color: var(--paper-2);
+  background: var(--deal);
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-sm);
+}
+
+.deadline {
+  font-size: var(--text-xs);
+  color: var(--up, #b3261e);
 }
 
 .time {

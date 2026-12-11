@@ -1,4 +1,4 @@
-"""值得海淘（zhizhizhi）每日优惠，作为羊毛福利数据源。"""
+"""值得海淘（zhizhizhi）每日优惠，作为福利的电商优惠来源之一。"""
 
 import re
 from datetime import datetime, timedelta
@@ -6,7 +6,8 @@ from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
 
-from ..http_client import get_text
+from ...http_client import get_text
+from .base import DealItem
 
 BASE = "https://www.zhizhizhi.com/"
 REFERER = "https://www.zhizhizhi.com/"
@@ -37,10 +38,10 @@ def _parse_published(text: str) -> datetime:
     return now
 
 
-def fetch_deals() -> list[dict]:
+def _fetch() -> list[DealItem]:
     html = get_text(BASE, referer=REFERER)
     soup = BeautifulSoup(html, "lxml")
-    out: list[dict] = []
+    out: list[DealItem] = []
     for node in soup.select("div.post_item"):
         title_node = node.select_one(".ht3")
         link_node = node.select_one(".title_box a[href]")
@@ -76,18 +77,30 @@ def fetch_deals() -> list[dict]:
         published_at = _parse_published(date_node.get_text(strip=True) if date_node else "")
 
         out.append(
-            {
-                "external_id": external_id,
-                "title": title,
-                "price": _parse_price(price_text),
-                "price_text": price_text[:120],
-                "mall": mall[:60],
-                "category": cat[:60],
-                "image": image,
-                "url": url,
-                "summary": summary[:2000],
-                "source": "zhizhizhi",
-                "published_at": published_at,
-            }
+            DealItem(
+                external_id=external_id,
+                title=title,
+                url=url,
+                image=image,
+                summary=summary[:2000],
+                price=_parse_price(price_text),
+                price_text=price_text[:120],
+                mall=mall[:60],
+                category=cat[:60],
+                kind="deal",
+                source="zhizhizhi",
+                published_at=published_at,
+            )
         )
     return out
+
+
+class ZhizhizhiAdapter:
+    key = "zhizhizhi"
+    label = "值得海淘"
+
+    def fetch(self, config: dict | None = None) -> list[DealItem]:
+        return _fetch()
+
+
+adapter = ZhizhizhiAdapter()

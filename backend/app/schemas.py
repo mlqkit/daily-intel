@@ -16,18 +16,102 @@ class FlashOut(ORM):
     published_at: datetime
 
 
+class DealTagOut(ORM):
+    id: int
+    name: str
+    color: str = ""
+
+
 class DealOut(ORM):
     id: int
+    kind: str = "deal"
     title: str
     price: float | None
     price_text: str
+    original_price: float | None = None
+    coupon_amount: float | None = None
     mall: str
+    shop_name: str = ""
     category: str
+    category_id: int | None = None
     image: str
     url: str
     summary: str
     source: str
+    status: str = "active"
+    is_manual: bool = False
+    coupon_end: datetime | None = None
+    end_at: datetime | None = None
     published_at: datetime
+    tags: list[DealTagOut] = []
+
+
+class DealCreate(BaseModel):
+    kind: str = Field(default="freebie", max_length=16)
+    title: str = Field(min_length=1, max_length=512)
+    url: str = Field(default="", max_length=1024)
+    image: str = Field(default="", max_length=512)
+    summary: str = ""
+    price: float | None = None
+    price_text: str = Field(default="", max_length=128)
+    original_price: float | None = None
+    coupon_amount: float | None = None
+    mall: str = Field(default="", max_length=64)
+    shop_name: str = Field(default="", max_length=128)
+    category_id: int | None = None
+    tags: list[str] = []
+    end_at: datetime | None = None
+    status: str = Field(default="active", max_length=16)
+    published_at: datetime | None = None
+
+
+class DealUpdate(BaseModel):
+    kind: str | None = Field(default=None, max_length=16)
+    title: str | None = Field(default=None, min_length=1, max_length=512)
+    url: str | None = Field(default=None, max_length=1024)
+    image: str | None = Field(default=None, max_length=512)
+    summary: str | None = None
+    price: float | None = None
+    price_text: str | None = Field(default=None, max_length=128)
+    original_price: float | None = None
+    coupon_amount: float | None = None
+    mall: str | None = Field(default=None, max_length=64)
+    shop_name: str | None = Field(default=None, max_length=128)
+    category_id: int | None = None
+    tags: list[str] | None = None
+    end_at: datetime | None = None
+    status: str | None = Field(default=None, max_length=16)
+
+
+class DealCategoryOut(ORM):
+    id: int
+    name: str
+    kind: str = ""
+    sort: int = 0
+    enabled: bool = True
+
+
+class DealCategoryIn(BaseModel):
+    name: str = Field(min_length=1, max_length=32)
+    kind: str = Field(default="", max_length=16)
+    sort: int = 0
+    enabled: bool = True
+
+
+class DealTagIn(BaseModel):
+    name: str = Field(min_length=1, max_length=32)
+    color: str = Field(default="", max_length=16)
+
+
+class DealConfigIn(BaseModel):
+    deals_sources: str = Field(default="", max_length=128)
+    taobao_app_key: str = Field(default="", max_length=128)
+    taobao_app_secret: str = Field(default="", max_length=256)
+    taobao_pid: str = Field(default="", max_length=128)
+    taobao_adzone_id: str = Field(default="", max_length=64)
+    pdd_client_id: str = Field(default="", max_length=128)
+    pdd_client_secret: str = Field(default="", max_length=256)
+    pdd_pid: str = Field(default="", max_length=128)
 
 
 class QuoteOut(ORM):

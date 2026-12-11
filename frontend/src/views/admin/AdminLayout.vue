@@ -6,10 +6,12 @@ import {
   Clock,
   Connection,
   DataLine,
+  Goods,
   HomeFilled,
   Lock,
   Monitor,
   SwitchButton,
+  TrendCharts,
 } from '@element-plus/icons-vue'
 import { adminApi, getToken, setToken } from '../../api/admin'
 
@@ -26,6 +28,8 @@ const authed = computed(() => Boolean(token.value))
 
 const nav = [
   { name: 'admin-dashboard', label: '流量总览', hint: '访问量 · 来源 · 地区', icon: DataLine },
+  { name: 'admin-deals', label: '羊毛管理', hint: '优惠 · 白嫖 · 标签', icon: Goods },
+  { name: 'admin-deal-stats', label: '点击统计', hint: '各平台点击 · 人数', icon: TrendCharts },
   { name: 'admin-rss', label: 'RSS 配置', hint: '订阅源 · 手动抓取', icon: Connection },
   { name: 'admin-system', label: '系统状态', hint: '数据量 · 时区 · 采集', icon: Monitor },
 ]
