@@ -287,6 +287,7 @@ async function openConfig() {
       taobao_app_secret: '',
       taobao_pid: c.taobao_pid || '',
       taobao_adzone_id: c.taobao_adzone_id || '',
+      taobao_material_id: c.taobao_material_id || '3756',
       pdd_client_id: c.pdd_client_id || '',
       pdd_client_secret: '',
       pdd_pid: c.pdd_pid || '',
@@ -308,6 +309,7 @@ async function testTaobao() {
       taobao_app_secret: f.taobao_app_secret?.trim() || undefined,
       taobao_pid: f.taobao_pid?.trim() || undefined,
       taobao_adzone_id: f.taobao_adzone_id?.trim() || undefined,
+      taobao_material_id: f.taobao_material_id?.trim() || undefined,
     })
     configDialog.testResult = res
   } catch (e) {
@@ -665,6 +667,9 @@ onMounted(() => {
         </el-form-item>
         <el-form-item label="adzone_id">
           <el-input v-model="configDialog.form.taobao_adzone_id" placeholder="推广位 ID，留空则取 PID 末段" />
+        </el-form-item>
+        <el-form-item label="物料 ID">
+          <el-input v-model="configDialog.form.taobao_material_id" placeholder="物料精选库 ID，默认 3756（好券直播-综合）" />
         </el-form-item>
         <el-divider content-position="left">多多进宝</el-divider>
         <el-form-item label="Client ID">

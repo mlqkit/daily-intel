@@ -1,6 +1,10 @@
 """淘宝联盟（淘宝客 TOP 接口）适配器。
 
+使用新一代「物料精选升级版」接口 taobao.tbk.dg.material.recommend
+（旧版 taobao.tbk.dg.material.optional 已于 2024-01-31 下线）。
+
 需要开放平台 appkey/secret 与推广位 adzone_id（未填 adzone_id 时取 PID 末段）。
+物料库 material_id 可在后台配置，默认 3756（好券直播-综合）。
 凭证缺失或接口报错会抛出带原因的错误，由上层透传到管理端，不再静默返回空。
 """
 
@@ -14,7 +18,8 @@ from ....utils.timeutil import now
 from .base import DealItem
 
 GATEWAY = "https://eco.taobao.com/router/rest"
-METHOD = "taobao.tbk.dg.material.optional"
+METHOD = "taobao.tbk.dg.material.recommend"
+DEFAULT_MATERIAL_ID = "3756"
 
 
 def _resolve_adzone_id(cfg: dict) -> str:
@@ -44,10 +49,49 @@ def _to_float(value) -> float | None:
 def _parse_dt(value: str | None) -> datetime | None:
     if not value:
         return None
-    try:
-        return datetime.strptime(value, "%Y-%m-%d %H:%M:%S")
-    except ValueError:
-        return None
+    for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M:%S.%f", "%Y-%m-%d"):
+        try:
+            return datetime.strptime(value, fmt)
+        except ValueError:
+            continue
+    return None
+
+
+def _as_list(value, *keys) -> list:
+    """TOP 返回的列表字段可能是数组，也可能包在 {key: [...]} 结构里。"""
+    if isinstance(value, list):
+        return value
+    if isinstance(value, dict):
+        for key in keys:
+            inner = value.get(key)
+            if isinstance(inner, list):
+                return inner
+        for inner in value.values():
+            if isinstance(inner, list):
+                return inner
+    return []
+
+
+def _pick_coupon(price_info: dict) -> tuple[float | None, datetime | None, datetime | None]:
+    """从优惠路径中取优惠券金额与起止时间。"""
+    paths = _as_list(
+        price_info.get("final_promotion_path_list"),
+        "promotion_path",
+        "promotion_path_list",
+        "map_data",
+    )
+    for path in paths:
+        if not isinstance(path, dict):
+            continue
+        fee = _to_float(path.get("promotion_fee"))
+        if fee is None:
+            continue
+        return (
+            fee,
+            _parse_dt(path.get("promotion_start_time")),
+            _parse_dt(path.get("promotion_end_time")),
+        )
+    return None, None, None
 
 
 def _fetch(cfg: dict) -> list[DealItem]:
@@ -66,6 +110,7 @@ def _fetch(cfg: dict) -> list[DealItem]:
     if missing:
         raise RuntimeError("淘宝联盟凭证不完整，缺少：" + "、".join(missing))
 
+    material_id = (cfg.get("taobao_material_id") or "").strip() or DEFAULT_MATERIAL_ID
     params = {
         "method": METHOD,
         "app_key": app_key,
@@ -74,6 +119,7 @@ def _fetch(cfg: dict) -> list[DealItem]:
         "format": "json",
         "v": "2.0",
         "adzone_id": adzone_id,
+        "material_id": material_id,
         "page_no": "1",
         "page_size": "100",
     }
@@ -91,42 +137,60 @@ def _fetch(cfg: dict) -> list[DealItem]:
 
     error = payload.get("error_response")
     if isinstance(error, dict):
+        code = error.get("code", "")
+        sub_code = error.get("sub_code")
         detail = error.get("sub_msg") or error.get("msg") or "未知错误"
-        raise RuntimeError(f"淘宝联盟接口错误 {error.get('code', '')}：{detail}")
+        label = f"{code}/{sub_code}" if sub_code else str(code)
+        raise RuntimeError(f"淘宝联盟接口错误 {label}：{detail}")
 
-    body = payload.get("tbk_dg_material_optional_response") or {}
-    items = ((body.get("result_list") or {}).get("map_data")) or []
+    body = payload.get("tbk_dg_material_recommend_response")
+    if not isinstance(body, dict):
+        raise RuntimeError("淘宝联盟返回结构异常：缺少 tbk_dg_material_recommend_response")
+    items = _as_list(body.get("result_list") or {}, "map_data")
 
     out: list[DealItem] = []
     for it in items:
-        item_id = it.get("item_id") or it.get("num_iid")
-        title = it.get("title") or ""
+        if not isinstance(it, dict):
+            continue
+        basic = it.get("item_basic_info") or {}
+        price_info = it.get("price_promotion_info") or {}
+        publish = it.get("publish_info") or {}
+        item_id = it.get("item_id") or basic.get("item_id") or it.get("num_iid")
+        title = basic.get("title") or it.get("title") or ""
         if not item_id or not title:
             continue
-        price = _to_float(it.get("zk_final_price"))
-        coupon = _to_float(it.get("coupon_amount"))
-        url = it.get("coupon_share_url") or it.get("click_url") or it.get("item_url") or ""
+        price = _to_float(price_info.get("zk_final_price"))
+        coupon, coupon_start, coupon_end = _pick_coupon(price_info)
+        url = (
+            publish.get("coupon_share_url")
+            or publish.get("click_url")
+            or it.get("coupon_share_url")
+            or ""
+        )
         if url.startswith("//"):
             url = "https:" + url
+        summary = basic.get("sub_title") or basic.get("short_title") or ""
+        category = basic.get("category_name") or basic.get("level_one_category_name") or ""
         out.append(
             DealItem(
                 external_id=f"tb-{item_id}",
                 title=title,
                 url=url[:512],
-                image=(it.get("pict_url") or "")[:512],
-                summary=(it.get("item_description") or "")[:2000],
+                image=(basic.get("pict_url") or "")[:512],
+                summary=summary[:2000],
                 price=price,
                 price_text=(f"{price:.2f}元" if price is not None else ""),
-                original_price=_to_float(it.get("reserve_price")),
+                original_price=_to_float(price_info.get("reserve_price")),
                 coupon_amount=coupon,
                 mall="淘宝",
-                shop_name=(it.get("shop_title") or it.get("nick") or "")[:128],
-                category=(it.get("cat_name") or "")[:64],
+                shop_name=(basic.get("shop_title") or "")[:128],
+                category=category[:64],
                 kind="deal",
                 source="taobao",
                 affiliate_url=url[:1024],
-                coupon_start=_parse_dt(it.get("coupon_start_time")),
-                coupon_end=_parse_dt(it.get("coupon_end_time")),
+                commission_rate=_to_float(publish.get("income_rate")),
+                coupon_start=coupon_start,
+                coupon_end=coupon_end,
                 published_at=now(),
             )
         )

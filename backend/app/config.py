@@ -44,6 +44,8 @@ class Settings(BaseSettings):
     tbk_app_secret: str = ""
     tbk_pid: str = ""
     tbk_adzone_id: str = ""
+    # 物料精选升级版物料库 ID，默认 3756（好券直播-综合）
+    tbk_material_id: str = "3756"
     # 多多进宝（拼多多联盟）
     pdd_client_id: str = ""
     pdd_client_secret: str = ""
