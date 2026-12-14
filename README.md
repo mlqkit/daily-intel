@@ -264,20 +264,21 @@ location /api/ {
 
 ## SEO
 
-站点是 Vue SPA，SEO 采用「构建期预渲染 + 运行时 head 管理」两层：
+站点是 Vue SPA，SEO 采用「构建期数据预渲染 + 运行时 head 管理」：
 
-- **每路由静态页**：`npm run build` 后自动执行 `frontend/scripts/prerender.mjs`，为 `/`、`/flash`、`/deals`、`/gold`、`/fuel` 各生成带独立 `<title>`、`description`、`keywords`、Open Graph、Twitter Card、canonical 与 JSON-LD 的 `index.html`，非 JS 爬虫（社交分享、百度等）可读到正确的每页元信息与 `<noscript>` 兜底内容。
+- **构建期预渲染（含真实数据）**：`npm run build` 后自动执行 `frontend/scripts/prerender.mjs`，为 `/`、`/flash`、`/deals`、`/gold`、`/fuel` 生成独立 `index.html`：包含独立 `<title>`、`description`、`keywords`、Open Graph、Twitter Card、canonical、JSON-LD，并把**线上 API 的真实数据**（快讯、金价、油价等）连同「更新时间 / 数据来源」烘焙进正文。不执行 JS 的爬虫（百度、社交分享、SEO 审计工具）可直接读到核心内容。
 - **运行时 head 管理**：`frontend/src/seo/head.js` 在路由切换时同步更新上述标签，保证 SPA 内部跳转元信息一致；`/admin` 自动 `noindex,nofollow`。
-- **robots.txt / sitemap.xml**：构建时生成到 `dist/`，robots 放行公开页、屏蔽 `/admin` 与 `/api`，并声明 sitemap 地址。
+- **robots.txt / sitemap.xml**：构建时生成到 `dist/`，放行公开页、屏蔽 `/admin` 与 `/api`，并声明 sitemap 地址。
 
-**必须配置站点域名**，否则 canonical / sitemap 会指向占位域名：
+预渲染数据默认取 `VITE_SITE_URL + /api`（可用环境变量 `PRERENDER_API_BASE` 覆盖），因此**构建时线上站点需可访问**；拉取失败会自动降级为仅头部元信息，不阻断构建。静态正文是构建时刻的快照，浏览器端仍由 SPA 拉取实时数据。
 
-```env
-# frontend/.env（本地构建）或 CI 的仓库变量 vars.VITE_SITE_URL
-VITE_SITE_URL=https://你的域名
+站点域名由 `frontend/.env.production` 的 `VITE_SITE_URL` 指定（默认 `https://mlqk.dev`），也可用 Docker 构建参数覆盖：
+
+```bash
+docker build --build-arg VITE_SITE_URL=https://mlqk.dev ./frontend
 ```
 
-> 页面主体（列表数据）仍为客户端渲染。若要内容级 SSR，需构建时能连后端取数，当前 CI 单独构建前端镜像不满足该前提，故采用上述「元信息预渲染」方案。
+> 这是「预渲染快照」而非请求时 SSR：正文随每次构建/部署刷新。若需请求级实时 SSR，需将前端改为 Node SSR 服务，属更大改动。
 
 ## 贡献
 

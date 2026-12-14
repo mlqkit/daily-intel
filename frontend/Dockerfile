@@ -7,7 +7,7 @@ RUN npm ci
 
 COPY . .
 # 站点对外域名：用于 canonical / OG / sitemap / robots（构建期烘焙）
-ARG VITE_SITE_URL=
+ARG VITE_SITE_URL=https://mlqk.dev
 ENV VITE_SITE_URL=$VITE_SITE_URL
 RUN npm run build
 

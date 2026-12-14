@@ -143,6 +143,8 @@ class DealTagIn(BaseModel):
 class DealConfigIn(BaseModel):
     deals_sources: str = Field(default="", max_length=128)
     deals_interval_minutes: int = Field(default=30, ge=5, le=1440)
+    deals_retention_days: int = Field(default=90, ge=7, le=3650)
+    click_retention_days: int = Field(default=180, ge=30, le=3650)
     taobao_app_key: str = Field(default="", max_length=128)
     taobao_app_secret: str = Field(default="", max_length=256)
     taobao_pid: str = Field(default="", max_length=128)

@@ -6,7 +6,6 @@ from datetime import datetime, timedelta
 from sqlalchemy import delete
 from sqlalchemy.orm import Session
 
-from ..config import get_settings
 from ..db import SessionLocal
 from ..models import (
     Deal,
@@ -100,10 +99,19 @@ def _expire_deals(db: Session) -> int:
     return changed
 
 
+def _retention_days(cfg: dict, key: str, default: int, minimum: int) -> int:
+    try:
+        return max(minimum, int(cfg.get(key) or default))
+    except (TypeError, ValueError):
+        return default
+
+
 def _cleanup_data(db: Session) -> int:
-    """清理历史数据：自动采集的福利按保留天数删除，点击明细按日期清理。"""
-    settings = get_settings()
-    deal_cutoff = now() - timedelta(days=max(7, settings.deals_retention_days))
+    """清理历史数据：保留天数读取后台配置，手工录入的福利不删。"""
+    cfg = load_deal_config(db)
+    deal_days = _retention_days(cfg, "deals_retention_days", 90, 7)
+    click_days = _retention_days(cfg, "click_retention_days", 180, 30)
+    deal_cutoff = now() - timedelta(days=deal_days)
     stale = (
         db.query(Deal.id)
         .filter(Deal.is_manual.is_(False), Deal.created_at < deal_cutoff)
@@ -117,9 +125,7 @@ def _cleanup_data(db: Session) -> int:
         db.query(Deal).filter(Deal.id.in_(chunk)).delete(synchronize_session=False)
         removed += len(chunk)
 
-    click_cutoff = (
-        now() - timedelta(days=max(30, settings.click_retention_days))
-    ).strftime("%Y-%m-%d")
+    click_cutoff = (now() - timedelta(days=click_days)).strftime("%Y-%m-%d")
     clicks = (
         db.query(DealClick)
         .filter(DealClick.click_date < click_cutoff)

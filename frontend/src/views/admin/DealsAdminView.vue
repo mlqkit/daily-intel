@@ -55,6 +55,8 @@ const CONFIG_TABS = [
   { value: 'pdd', label: '多多进宝', icon: ShoppingCart },
 ]
 const INTERVAL_OPTIONS = [10, 15, 30, 60, 120, 180, 360, 720]
+const DEAL_RETENTION_OPTIONS = [30, 60, 90, 180, 365]
+const CLICK_RETENTION_OPTIONS = [90, 180, 365, 730]
 const MATERIAL_OPTIONS = [
   { value: '3756', label: '3756 · 好券直播·综合' },
   { value: '80309', label: '80309 · 物料搜索默认库' },
@@ -309,6 +311,8 @@ async function openConfig() {
     }
     configDialog.form = {
       deals_interval_minutes: Number(c.deals_interval_minutes) || 30,
+      deals_retention_days: Number(c.deals_retention_days) || 90,
+      click_retention_days: Number(c.click_retention_days) || 180,
       taobao_app_key: c.taobao_app_key || '',
       taobao_app_secret: '',
       taobao_pid: c.taobao_pid || '',
@@ -958,6 +962,41 @@ onMounted(() => {
         </div>
       </section>
 
+      <div class="cfg-retention">
+        <span class="cfg-retention-label">数据保留</span>
+        <label>
+          自动采集福利
+          <el-select
+            v-model="configDialog.form.deals_retention_days"
+            size="small"
+            style="width: 100px"
+          >
+            <el-option
+              v-for="d in DEAL_RETENTION_OPTIONS"
+              :key="d"
+              :label="`${d} 天`"
+              :value="d"
+            />
+          </el-select>
+        </label>
+        <label>
+          点击明细
+          <el-select
+            v-model="configDialog.form.click_retention_days"
+            size="small"
+            style="width: 100px"
+          >
+            <el-option
+              v-for="d in CLICK_RETENTION_OPTIONS"
+              :key="d"
+              :label="`${d} 天`"
+              :value="d"
+            />
+          </el-select>
+        </label>
+        <span class="cfg-retention-hint">手工录入的福利不会被清理</span>
+      </div>
+
       <template #footer>
         <div class="cfg-footer">
           <div class="cfg-foot-left">
@@ -1311,6 +1350,33 @@ h1 {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
+}
+
+.cfg-retention {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line-soft);
+  font-size: var(--text-xs);
+  color: var(--ink-4);
+}
+
+.cfg-retention-label {
+  color: var(--ink-3);
+  letter-spacing: 0.04em;
+}
+
+.cfg-retention label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.cfg-retention-hint {
+  margin-left: auto;
 }
 
 .cfg-foot-left {

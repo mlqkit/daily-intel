@@ -8,6 +8,8 @@ from ..models import AppSetting
 DEAL_KEYS = [
     "deals_sources",
     "deals_interval_minutes",
+    "deals_retention_days",
+    "click_retention_days",
     "taobao_app_key",
     "taobao_app_secret",
     "taobao_pid",
@@ -28,6 +30,8 @@ def _env_defaults() -> dict:
     return {
         "deals_sources": s.deals_sources,
         "deals_interval_minutes": s.deals_interval_minutes,
+        "deals_retention_days": s.deals_retention_days,
+        "click_retention_days": s.click_retention_days,
         "taobao_app_key": s.tbk_app_key,
         "taobao_app_secret": s.tbk_app_secret,
         "taobao_pid": s.tbk_pid,
