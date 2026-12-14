@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from sqlalchemy import func
+from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
 from ..db import get_db
@@ -10,6 +10,16 @@ from ..utils.request import client_ip
 from ..utils.timeutil import now
 
 router = APIRouter(prefix="/api/deals", tags=["deals"])
+
+
+def _visible_conditions():
+    """用户端只展示有效且未过截止时间的条目。"""
+    current = now()
+    return (
+        Deal.status == "active",
+        or_(Deal.end_at.is_(None), Deal.end_at >= current),
+        or_(Deal.coupon_end.is_(None), Deal.coupon_end >= current),
+    )
 
 
 @router.get("", response_model=Page)
@@ -24,7 +34,7 @@ def list_deals(
     tag: str | None = None,
     db: Session = Depends(get_db),
 ):
-    q = db.query(Deal)
+    q = db.query(Deal).filter(*_visible_conditions())
     if keyword:
         q = q.filter(Deal.title.like(f"%{keyword}%"))
     if kind:
@@ -51,20 +61,20 @@ def list_deals(
 def deal_facets(db: Session = Depends(get_db)):
     kinds = (
         db.query(Deal.kind, func.count(Deal.id))
-        .filter(Deal.kind != "")
+        .filter(Deal.kind != "", *_visible_conditions())
         .group_by(Deal.kind)
         .all()
     )
     sources = (
         db.query(Deal.source, func.count(Deal.id))
-        .filter(Deal.source != "")
+        .filter(Deal.source != "", *_visible_conditions())
         .group_by(Deal.source)
         .order_by(func.count(Deal.id).desc())
         .all()
     )
     cats = (
         db.query(Deal.category, func.count(Deal.id))
-        .filter(Deal.category != "")
+        .filter(Deal.category != "", *_visible_conditions())
         .group_by(Deal.category)
         .order_by(func.count(Deal.id).desc())
         .limit(30)
@@ -72,7 +82,7 @@ def deal_facets(db: Session = Depends(get_db)):
     )
     malls = (
         db.query(Deal.mall, func.count(Deal.id))
-        .filter(Deal.mall != "")
+        .filter(Deal.mall != "", *_visible_conditions())
         .group_by(Deal.mall)
         .order_by(func.count(Deal.id).desc())
         .limit(20)
@@ -81,6 +91,8 @@ def deal_facets(db: Session = Depends(get_db)):
     tags = (
         db.query(DealTag.name, func.count(deal_tag_link.c.deal_id))
         .join(deal_tag_link, deal_tag_link.c.tag_id == DealTag.id)
+        .join(Deal, Deal.id == deal_tag_link.c.deal_id)
+        .filter(*_visible_conditions())
         .group_by(DealTag.name)
         .order_by(func.count(deal_tag_link.c.deal_id).desc())
         .limit(30)

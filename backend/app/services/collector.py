@@ -354,3 +354,21 @@ def run(task: str) -> dict:
 
 def run_all() -> list[dict]:
     return [run(name) for name in TASKS]
+
+
+_scheduler = None
+
+
+def bind_scheduler(scheduler) -> None:
+    """由 main 在启动时注入调度器，供后台修改采集频率后即时生效。"""
+    global _scheduler
+    _scheduler = scheduler
+
+
+def apply_deals_interval(minutes: int) -> bool:
+    """调整福利源定时任务的间隔，返回是否调整成功。"""
+    if _scheduler is None or _scheduler.get_job("deals") is None:
+        return False
+    _scheduler.reschedule_job("deals", trigger="interval", minutes=max(5, int(minutes)))
+    log.info("deals collect interval set to %s minutes", minutes)
+    return True

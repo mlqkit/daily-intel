@@ -7,11 +7,14 @@ from ..models import AppSetting
 
 DEAL_KEYS = [
     "deals_sources",
+    "deals_interval_minutes",
     "taobao_app_key",
     "taobao_app_secret",
     "taobao_pid",
     "taobao_adzone_id",
     "taobao_material_id",
+    "taobao_material_ids",
+    "taobao_material_mode",
     "pdd_client_id",
     "pdd_client_secret",
     "pdd_pid",
@@ -24,11 +27,14 @@ def _env_defaults() -> dict:
     s = get_settings()
     return {
         "deals_sources": s.deals_sources,
+        "deals_interval_minutes": s.deals_interval_minutes,
         "taobao_app_key": s.tbk_app_key,
         "taobao_app_secret": s.tbk_app_secret,
         "taobao_pid": s.tbk_pid,
         "taobao_adzone_id": s.tbk_adzone_id,
         "taobao_material_id": s.tbk_material_id,
+        "taobao_material_ids": s.tbk_material_ids,
+        "taobao_material_mode": s.tbk_material_mode,
         "pdd_client_id": s.pdd_client_id,
         "pdd_client_secret": s.pdd_client_secret,
         "pdd_pid": s.pdd_pid,

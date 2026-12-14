@@ -95,6 +95,11 @@ class DealTestIn(BaseModel):
     taobao_pid: str | None = Field(default=None, max_length=128)
     taobao_adzone_id: str | None = Field(default=None, max_length=128)
     taobao_material_id: str | None = Field(default=None, max_length=32)
+    taobao_material_ids: str | None = Field(default=None, max_length=512)
+    taobao_material_mode: str | None = Field(default=None, max_length=16)
+    pdd_client_id: str | None = Field(default=None, max_length=128)
+    pdd_client_secret: str | None = Field(default=None, max_length=256)
+    pdd_pid: str | None = Field(default=None, max_length=128)
 
 
 class DealCategoryOut(ORM):
@@ -119,11 +124,14 @@ class DealTagIn(BaseModel):
 
 class DealConfigIn(BaseModel):
     deals_sources: str = Field(default="", max_length=128)
+    deals_interval_minutes: int = Field(default=30, ge=5, le=1440)
     taobao_app_key: str = Field(default="", max_length=128)
     taobao_app_secret: str = Field(default="", max_length=256)
     taobao_pid: str = Field(default="", max_length=128)
     taobao_adzone_id: str = Field(default="", max_length=64)
     taobao_material_id: str = Field(default="", max_length=32)
+    taobao_material_ids: str = Field(default="", max_length=512)
+    taobao_material_mode: str = Field(default="all", max_length=16)
     pdd_client_id: str = Field(default="", max_length=128)
     pdd_client_secret: str = Field(default="", max_length=256)
     pdd_pid: str = Field(default="", max_length=128)

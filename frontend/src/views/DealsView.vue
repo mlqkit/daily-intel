@@ -89,6 +89,13 @@ function deadline(v) {
   const d = new Date(v)
   return `${d.getMonth() + 1}/${d.getDate()} 截止`
 }
+function finalPrice(item) {
+  if (item.price === null || item.price === undefined) return null
+  const price = Number(item.price)
+  const coupon = Number(item.coupon_amount)
+  if (!Number.isFinite(price) || !coupon || !Number.isFinite(coupon)) return null
+  return Math.max(0, price - coupon)
+}
 
 onMounted(() => {
   load(true)
@@ -206,11 +213,14 @@ onMounted(() => {
                 <span v-for="t in item.tags.slice(0, 4)" :key="t.id" class="tag">#{{ t.name }}</span>
               </div>
               <div class="meta">
-                <span v-if="item.price !== null" class="num price">¥{{ money(item.price) }}</span>
+                <span v-if="item.coupon_amount" class="coupon">券 ¥{{ money(item.coupon_amount) }}</span>
+                <span v-if="finalPrice(item) !== null" class="num price">
+                  <span class="price-note">券后</span>¥{{ money(finalPrice(item)) }}
+                </span>
+                <span v-else-if="item.price !== null" class="num price">¥{{ money(item.price) }}</span>
                 <span v-else-if="item.price_text" class="price-text">{{ item.price_text }}</span>
                 <span v-else class="price-text free">免费</span>
                 <span v-if="item.original_price" class="original">¥{{ money(item.original_price) }}</span>
-                <span v-if="item.coupon_amount" class="coupon">券 ¥{{ money(item.coupon_amount) }}</span>
                 <span v-if="item.end_at" class="deadline">{{ deadline(item.end_at) }}</span>
                 <span class="time">{{ timeAgo(item.published_at) }}</span>
               </div>
@@ -505,6 +515,13 @@ onMounted(() => {
   color: var(--deal);
 }
 
+.price-note {
+  margin-right: 2px;
+  font-size: var(--text-xs);
+  font-weight: 400;
+  color: var(--ink-4);
+}
+
 .price-text {
   font-size: var(--text-sm);
   color: var(--deal);
@@ -522,10 +539,12 @@ onMounted(() => {
 
 .coupon {
   font-size: var(--text-xs);
-  color: var(--paper-2);
-  background: var(--deal);
+  color: var(--deal);
+  background: color-mix(in srgb, var(--deal) 7%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--deal) 55%, transparent);
   padding: 0 var(--space-1);
   border-radius: var(--radius-sm);
+  font-variant-numeric: tabular-nums;
 }
 
 .deadline {

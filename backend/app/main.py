@@ -13,6 +13,7 @@ from .db import SessionLocal, ensure_database, init_models
 from .models import DealCategory, GeoCache, RssSource
 from .routers import admin, admin_deals, deals, flash, fuel, market, rss, stats
 from .services import collector, tracking
+from .services.deal_config import load_deal_config
 from .utils.timeutil import now, setup_logging
 
 log = logging.getLogger("app")
@@ -127,15 +128,28 @@ async def lifespan(app: FastAPI):
             target=_startup_collect, name="startup-collect", daemon=True
         ).start()
 
+    db = SessionLocal()
+    try:
+        deal_cfg = load_deal_config(db)
+    finally:
+        db.close()
+    try:
+        deals_minutes = max(5, int(deal_cfg.get("deals_interval_minutes") or 30))
+    except (TypeError, ValueError):
+        deals_minutes = 30
+
     scheduler.add_job(collector.run, "interval", minutes=2, args=["flash"], id="flash")
     scheduler.add_job(collector.run, "interval", minutes=3, args=["quotes"], id="quotes")
     scheduler.add_job(collector.run, "interval", minutes=3, args=["gold_cn"], id="gold_cn")
-    scheduler.add_job(collector.run, "interval", minutes=30, args=["deals"], id="deals")
+    scheduler.add_job(
+        collector.run, "interval", minutes=deals_minutes, args=["deals"], id="deals"
+    )
     scheduler.add_job(collector.run, "interval", minutes=20, args=["rss"], id="rss")
     scheduler.add_job(collector.run, "interval", hours=6, args=["fuel"], id="fuel")
     scheduler.add_job(collector.run, "cron", hour=7, args=["kline"], id="kline")
     scheduler.start()
-    log.info("scheduler started")
+    collector.bind_scheduler(scheduler)
+    log.info("scheduler started, deals every %s minutes", deals_minutes)
 
     yield
 

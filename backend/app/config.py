@@ -45,8 +45,14 @@ class Settings(BaseSettings):
     tbk_pid: str = ""
     tbk_adzone_id: str = ""
     # 物料精选升级版物料库 ID，默认 3756（好券直播-综合）
-    tbk_material_id: str = "3756"
-    # 境外服务器访问淘宝网关常因 IPv6 黑洞握手超时：默认强制 IPv4
+    tbk_material_id: str = ""
+    # 可多选，逗号分隔；优先于单个 TBK_MATERIAL_ID
+    tbk_material_ids: str = "3756"
+    # 拉取方式：all=每次采集全部物料库；round_robin=每次按顺序取一个
+    tbk_material_mode: str = "all"
+    # 福利源定时采集间隔（分钟），后台可改，保存后立即生效
+    deals_interval_minutes: int = 30
+    # 境外服务器访问国内网关常因 IPv6 黑洞握手超时：默认强制 IPv4（淘宝/拼多多）
     tbk_force_ipv4: bool = True
     # 多多进宝（拼多多联盟）
     pdd_client_id: str = ""

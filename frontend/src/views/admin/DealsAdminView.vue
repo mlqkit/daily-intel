@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import 'element-plus/es/components/message/style/css'
@@ -41,6 +41,8 @@ const configDialog = reactive({
   saving: false,
   testing: false,
   testResult: null,
+  pddTesting: false,
+  pddResult: null,
   sources: [],
   secretSet: {},
   form: {},
@@ -52,6 +54,17 @@ const CONFIG_TABS = [
   { value: 'taobao', label: '淘宝联盟', icon: ShoppingBag },
   { value: 'pdd', label: '多多进宝', icon: ShoppingCart },
 ]
+const INTERVAL_OPTIONS = [10, 15, 30, 60, 120, 180, 360, 720]
+const MATERIAL_OPTIONS = [
+  { value: '3756', label: '3756 · 好券直播·综合' },
+  { value: '80309', label: '80309 · 物料搜索默认库' },
+  { value: '120232', label: '120232 · 个性化算法' },
+]
+const materialModeHint = computed(() =>
+  configDialog.form.taobao_material_mode === 'round_robin'
+    ? '每次采集只请求一个物料库，按顺序轮换，节省调用额度。'
+    : '每次采集请求所有选中的物料库，覆盖更全，调用次数等于物料数。',
+)
 
 const KIND_OPTIONS = [
   { value: 'deal', label: '网购优惠' },
@@ -295,16 +308,22 @@ async function openConfig() {
       pdd_client_secret: c.pdd_client_secret_set,
     }
     configDialog.form = {
+      deals_interval_minutes: Number(c.deals_interval_minutes) || 30,
       taobao_app_key: c.taobao_app_key || '',
       taobao_app_secret: '',
       taobao_pid: c.taobao_pid || '',
       taobao_adzone_id: c.taobao_adzone_id || '',
-      taobao_material_id: c.taobao_material_id || '3756',
+      taobao_material_ids: String(c.taobao_material_ids || c.taobao_material_id || '3756')
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean),
+      taobao_material_mode: c.taobao_material_mode || 'all',
       pdd_client_id: c.pdd_client_id || '',
       pdd_client_secret: '',
       pdd_pid: c.pdd_pid || '',
     }
     configDialog.testResult = null
+    configDialog.pddResult = null
     configTab.value = 'taobao'
     configDialog.visible = true
   } catch (e) {
@@ -322,13 +341,32 @@ async function testTaobao() {
       taobao_app_secret: f.taobao_app_secret?.trim() || undefined,
       taobao_pid: f.taobao_pid?.trim() || undefined,
       taobao_adzone_id: f.taobao_adzone_id?.trim() || undefined,
-      taobao_material_id: f.taobao_material_id?.trim() || undefined,
+      taobao_material_ids: (f.taobao_material_ids || []).join(',') || undefined,
+      taobao_material_mode: f.taobao_material_mode || undefined,
     })
     configDialog.testResult = res
   } catch (e) {
     configDialog.testResult = { ok: false, count: 0, items: [], error: e.message }
   } finally {
     configDialog.testing = false
+  }
+}
+
+async function testPdd() {
+  configDialog.pddTesting = true
+  configDialog.pddResult = null
+  try {
+    const f = configDialog.form
+    const res = await adminApi.testDeals('pdd', {
+      pdd_client_id: f.pdd_client_id?.trim() || undefined,
+      pdd_client_secret: f.pdd_client_secret?.trim() || undefined,
+      pdd_pid: f.pdd_pid?.trim() || undefined,
+    })
+    configDialog.pddResult = res
+  } catch (e) {
+    configDialog.pddResult = { ok: false, count: 0, items: [], error: e.message }
+  } finally {
+    configDialog.pddTesting = false
   }
 }
 
@@ -385,7 +423,11 @@ function onConfigTabKey(event) {
 async function saveConfig() {
   configDialog.saving = true
   try {
-    const payload = { ...configDialog.form, deals_sources: configDialog.sources.join(',') }
+    const payload = {
+      ...configDialog.form,
+      deals_sources: configDialog.sources.join(','),
+      taobao_material_ids: (configDialog.form.taobao_material_ids || []).join(','),
+    }
     const res = await adminApi.saveDealConfig(payload)
     configDialog.secretSet = {
       taobao_app_secret: res.taobao_app_secret_set,
@@ -788,7 +830,30 @@ onMounted(() => {
               <el-input v-model="configDialog.form.taobao_adzone_id" placeholder="PID 最后一段数字，不是媒体备案 ID" />
             </el-form-item>
             <el-form-item label="物料 ID" class="cfg-span-2">
-              <el-input v-model="configDialog.form.taobao_material_id" placeholder="默认 3756（好券直播-综合）" />
+              <el-select
+                v-model="configDialog.form.taobao_material_ids"
+                multiple
+                filterable
+                allow-create
+                default-first-option
+                placeholder="可多选或输入物料 ID"
+                style="width: 100%"
+              >
+                <el-option
+                  v-for="o in MATERIAL_OPTIONS"
+                  :key="o.value"
+                  :label="o.label"
+                  :value="o.value"
+                />
+              </el-select>
+              <p class="cfg-hint">物料库决定商品池，与推广位、媒体 ID 无关；可多选。</p>
+            </el-form-item>
+            <el-form-item label="拉取方式" class="cfg-span-2">
+              <el-radio-group v-model="configDialog.form.taobao_material_mode">
+                <el-radio-button value="all">全部</el-radio-button>
+                <el-radio-button value="round_robin">轮询</el-radio-button>
+              </el-radio-group>
+              <p class="cfg-hint">{{ materialModeHint }}</p>
             </el-form-item>
           </div>
         </el-form>
@@ -862,13 +927,65 @@ onMounted(() => {
             </el-form-item>
           </div>
         </el-form>
+
+        <div class="cfg-test">
+          <el-button size="small" :loading="configDialog.pddTesting" @click="testPdd">
+            测试拉取
+          </el-button>
+          <span>使用当前表单值试拉，不写入数据库</span>
+        </div>
+
+        <div
+          v-if="configDialog.pddResult"
+          class="cfg-test-result"
+          :class="{ 'is-error': !configDialog.pddResult.ok }"
+          role="status"
+        >
+          <p v-if="configDialog.pddResult.ok">
+            拉取成功，共 {{ configDialog.pddResult.count }} 条
+            <span v-if="configDialog.pddResult.count > 0">
+              （示例前 {{ configDialog.pddResult.items.length }} 条）
+            </span>
+          </p>
+          <p v-else>测试失败：{{ configDialog.pddResult.error }}</p>
+          <ol v-if="configDialog.pddResult.ok && configDialog.pddResult.items.length">
+            <li v-for="(it, i) in configDialog.pddResult.items" :key="i">
+              <span class="cfg-test-title">{{ it.title }}</span>
+              <span v-if="it.price !== null && it.price !== undefined" class="num">¥{{ it.price }}</span>
+              <span v-else-if="it.price_text" class="muted">{{ it.price_text }}</span>
+            </li>
+          </ol>
+        </div>
       </section>
 
       <template #footer>
-        <el-button @click="configDialog.visible = false">取消</el-button>
-        <el-button type="primary" :loading="configDialog.saving" @click="saveConfig">
-          保存配置
-        </el-button>
+        <div class="cfg-footer">
+          <div class="cfg-foot-left">
+            <span>定时采集</span>
+            <el-select
+              v-model="configDialog.form.deals_interval_minutes"
+              size="small"
+              style="width: 118px"
+            >
+              <el-option
+                v-for="m in INTERVAL_OPTIONS"
+                :key="m"
+                :label="`每 ${m} 分钟`"
+                :value="m"
+              />
+            </el-select>
+          </div>
+          <div class="cfg-foot-actions">
+            <el-button @click="configDialog.visible = false">取消</el-button>
+            <el-button
+              type="primary"
+              :loading="configDialog.saving"
+              @click="saveConfig"
+            >
+              保存配置
+            </el-button>
+          </div>
+        </div>
       </template>
     </el-dialog>
   </div>
@@ -1180,6 +1297,34 @@ h1 {
 .cfg-test span {
   font-size: var(--text-xs);
   color: var(--ink-4);
+}
+
+.cfg-hint {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--ink-4);
+}
+
+.cfg-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.cfg-foot-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--ink-4);
+  white-space: nowrap;
+}
+
+.cfg-foot-actions {
+  display: flex;
+  gap: var(--space-2);
 }
 
 .cfg-test-result {

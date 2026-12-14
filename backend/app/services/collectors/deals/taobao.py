@@ -116,6 +116,30 @@ def _pick_coupon(price_info: dict) -> tuple[float | None, datetime | None, datet
     return None, None, None
 
 
+_round_robin_cursor = 0
+
+
+def _resolve_material_ids(cfg: dict) -> list[str]:
+    """物料 ID 可多选；兼容旧的单个 taobao_material_id 配置。"""
+    raw = (cfg.get("taobao_material_ids") or "").strip()
+    if not raw:
+        raw = (cfg.get("taobao_material_id") or "").strip()
+    ids = [part.strip() for part in raw.split(",") if part.strip().isdigit()]
+    return ids or [DEFAULT_MATERIAL_ID]
+
+
+def _select_materials(cfg: dict) -> list[str]:
+    """all=每次采集全部物料库；round_robin=每次按顺序取一个（进程内游标）。"""
+    ids = _resolve_material_ids(cfg)
+    mode = (cfg.get("taobao_material_mode") or "all").strip().lower()
+    if mode == "round_robin" and len(ids) > 1:
+        global _round_robin_cursor
+        selected = ids[_round_robin_cursor % len(ids)]
+        _round_robin_cursor += 1
+        return [selected]
+    return ids
+
+
 def _client(timeout: int) -> httpx.Client:
     """境外服务器默认强制 IPv4，避开 IPv6/握手超时；HTTPS_PROXY 环境变量自动生效。"""
     if get_settings().tbk_force_ipv4:
@@ -179,23 +203,9 @@ def _request(method: str, app_key: str, app_secret: str, business: dict) -> dict
     )
 
 
-def _fetch(cfg: dict) -> list[DealItem]:
-    app_key = (cfg.get("taobao_app_key") or "").strip()
-    app_secret = (cfg.get("taobao_app_secret") or "").strip()
-    adzone_id = _resolve_adzone_id(cfg)
-    missing = [
-        label
-        for label, value in (
-            ("App Key", app_key),
-            ("App Secret", app_secret),
-            ("adzone_id / 推广位 PID", adzone_id),
-        )
-        if not value
-    ]
-    if missing:
-        raise RuntimeError("淘宝联盟凭证不完整，缺少：" + "、".join(missing))
-
-    material_id = (cfg.get("taobao_material_id") or "").strip() or DEFAULT_MATERIAL_ID
+def _fetch_material(
+    app_key: str, app_secret: str, adzone_id: str, material_id: str
+) -> list[DealItem]:
     business = {
         "adzone_id": adzone_id,
         "material_id": material_id,
@@ -223,14 +233,14 @@ def _fetch(cfg: dict) -> list[DealItem]:
                 + _error_text(error)
                 + "；upgrade "
                 + _error_text(alt_error)
-                + f"（实际传参 adzone_id={adzone_id}）"
+                + f"（实际传参 adzone_id={adzone_id}，material_id={material_id}）"
             )
 
     if isinstance(error, dict):
         raise RuntimeError(
             "淘宝联盟接口错误 "
             + _error_text(error)
-            + f"（实际传参 adzone_id={adzone_id}）"
+            + f"（实际传参 adzone_id={adzone_id}，material_id={material_id}）"
         )
 
     response_key = (
@@ -273,6 +283,8 @@ def _fetch(cfg: dict) -> list[DealItem]:
             continue
         price = _to_float(price_info.get("zk_final_price"))
         coupon, coupon_start, coupon_end = _pick_coupon(price_info)
+        if coupon_end is not None and coupon_end < now():
+            continue
         url = (
             publish.get("coupon_share_url")
             or publish.get("click_url")
@@ -303,10 +315,39 @@ def _fetch(cfg: dict) -> list[DealItem]:
                 commission_rate=_to_float(publish.get("income_rate")),
                 coupon_start=coupon_start,
                 coupon_end=coupon_end,
+                start_at=coupon_start,
+                end_at=coupon_end,
                 published_at=now(),
             )
         )
     return out
+
+
+def _fetch(cfg: dict) -> list[DealItem]:
+    app_key = (cfg.get("taobao_app_key") or "").strip()
+    app_secret = (cfg.get("taobao_app_secret") or "").strip()
+    adzone_id = _resolve_adzone_id(cfg)
+    missing = [
+        label
+        for label, value in (
+            ("App Key", app_key),
+            ("App Secret", app_secret),
+            ("adzone_id / 推广位 PID", adzone_id),
+        )
+        if not value
+    ]
+    if missing:
+        raise RuntimeError("淘宝联盟凭证不完整，缺少：" + "、".join(missing))
+
+    result: list[DealItem] = []
+    seen: set[str] = set()
+    for material_id in _select_materials(cfg):
+        for item in _fetch_material(app_key, app_secret, adzone_id, material_id):
+            if item.external_id in seen:
+                continue
+            seen.add(item.external_id)
+            result.append(item)
+    return result
 
 
 class TaobaoAdapter:

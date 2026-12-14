@@ -260,6 +260,7 @@ def get_deal_config(db: Session = Depends(get_db)):
 @router.put("/deal-config")
 def update_deal_config(payload: DealConfigIn, db: Session = Depends(get_db)):
     save_deal_config(db, payload.model_dump())
+    collector.apply_deals_interval(payload.deals_interval_minutes)
     return masked_deal_config(load_deal_config(db))
 
 
