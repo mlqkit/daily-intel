@@ -27,6 +27,7 @@ GATEWAYS = (
     "https://gw.api.taobao.com/router/rest",
 )
 METHOD = "taobao.tbk.dg.material.recommend"
+UPGRADE_METHOD = "taobao.tbk.dg.material.optional.upgrade"
 DEFAULT_MATERIAL_ID = "3756"
 
 
@@ -126,10 +127,26 @@ def _client(timeout: int) -> httpx.Client:
     )
 
 
-def _request(app_key: str, app_secret: str, business: dict) -> dict:
+def _error_text(error: dict) -> str:
+    code = error.get("code", "")
+    sub_code = error.get("sub_code")
+    detail = error.get("sub_msg") or error.get("msg") or "未知错误"
+    label = f"{code}/{sub_code}" if sub_code else str(code)
+    return f"{label}：{detail}"
+
+
+def _is_pid_error(error) -> bool:
+    """判断是否为推广位/媒体不匹配（15/2 pid不正确）。"""
+    if not isinstance(error, dict):
+        return False
+    detail = str(error.get("sub_msg") or error.get("msg") or "").lower()
+    return str(error.get("code")) == "15" and ("pid" in detail or "adzone" in detail)
+
+
+def _request(method: str, app_key: str, app_secret: str, business: dict) -> dict:
     """按官方 SDK 的方式发起请求：公共参数放 query、业务参数放 body。"""
     public = {
-        "method": METHOD,
+        "method": method,
         "app_key": app_key,
         "format": "json",
         "v": "2.0",
@@ -184,21 +201,44 @@ def _fetch(cfg: dict) -> list[DealItem]:
         "page_size": "100",
     }
 
-    payload = _request(app_key, app_secret, business)
-
+    payload = _request(METHOD, app_key, app_secret, business)
     error = payload.get("error_response")
+    used_method = METHOD
+
+    # 物料精选报推广位校验错误时，用同一推广位再试物料搜索升级版：
+    # 两个接口都报错 → 推广位/媒体绑定问题；这里能通 → 走降级接口
+    if _is_pid_error(error):
+        alt = _request(
+            UPGRADE_METHOD, app_key, app_secret, {**business, "q": "优惠券"}
+        )
+        alt_error = alt.get("error_response")
+        if not isinstance(alt_error, dict):
+            log.info("taobao recommend 报 pid 错误，已切换到 optional.upgrade")
+            payload, error, used_method = alt, None, UPGRADE_METHOD
+        else:
+            raise RuntimeError(
+                "淘宝联盟接口错误：recommend "
+                + _error_text(error)
+                + "；upgrade "
+                + _error_text(alt_error)
+                + f"（实际传参 adzone_id={adzone_id}）"
+            )
+
     if isinstance(error, dict):
-        code = error.get("code", "")
-        sub_code = error.get("sub_code")
-        detail = error.get("sub_msg") or error.get("msg") or "未知错误"
-        label = f"{code}/{sub_code}" if sub_code else str(code)
         raise RuntimeError(
-            f"淘宝联盟接口错误 {label}：{detail}（实际传参 adzone_id={adzone_id}）"
+            "淘宝联盟接口错误 "
+            + _error_text(error)
+            + f"（实际传参 adzone_id={adzone_id}）"
         )
 
-    body = payload.get("tbk_dg_material_recommend_response")
+    response_key = (
+        "tbk_dg_material_optional_upgrade_response"
+        if used_method == UPGRADE_METHOD
+        else "tbk_dg_material_recommend_response"
+    )
+    body = payload.get(response_key)
     if not isinstance(body, dict):
-        raise RuntimeError("淘宝联盟返回结构异常：缺少 tbk_dg_material_recommend_response")
+        raise RuntimeError(f"淘宝联盟返回结构异常：缺少 {response_key}")
     items = _as_list(body.get("result_list") or {}, "map_data")
 
     out: list[DealItem] = []

@@ -22,10 +22,10 @@ services:
         - python
         - -c
         - "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api').status==200 else 1)"
-      interval: 30s
+      interval: 10s
       timeout: 5s
       retries: 3
-      start_period: 90s         # 首次启动会采集一轮，给足时间
+      start_period: 30s         # 启动采集已放后台线程，数据库就绪即可通过
 
   frontend:
     image: ghcr.io/${GHCR_OWNER:?set GHCR_OWNER in .env}/daily-intel-frontend:${IMAGE_TAG:-latest}
@@ -39,6 +39,12 @@ services:
       - "127.0.0.1:8080:80"     # 只绑定本机，宿主机 Nginx 反代到这里
     networks:
       - daily-intel
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
 
 networks:
   daily-intel:

@@ -184,7 +184,9 @@ cp .env.example .env                   # 填 GHCR_OWNER（=你的 GitHub 用户�
 `push` 到 `main`（或手动 `workflow_dispatch`）即触发：
 
 1. 并行构建 `backend`、`frontend` 两个镜像，打 `latest` 与 `sha-<短哈希>` 两个标签，推到 `ghcr.io/<owner>/daily-intel-{backend,frontend}`；
-2. SSH 到服务器 `docker compose pull && docker compose up -d`。
+2. SSH 到服务器 `docker compose pull && docker compose up -d --wait`；等健康检查通过后还会用 `curl` 验证 `http://127.0.0.1:8080/` 和 `/api`，两者都 200 才算部署成功。
+
+> 启动采集在后台线程执行，uvicorn 会先对外提供服务，不会因为首次采集阻塞导致部署后几分钟内 502。
 
 > **arm64 服务器**（如 Oracle Cloud Ampere、Apple Silicon）需要在 workflow 中通过 QEMU 交叉构建：`docker/setup-qemu-action` + `build-push-action` 的 `platforms: linux/arm64`（仓库已内置）。
 

@@ -1,5 +1,6 @@
 import logging
 import os
+import threading
 import time
 from contextlib import asynccontextmanager
 
@@ -95,6 +96,15 @@ def _province_for_ip(ip: str) -> str:
     return ""
 
 
+def _startup_collect() -> None:
+    """启动采集放后台线程：避免 uvicorn 迟迟不接请求，部署后站点长时间 502。"""
+    try:
+        for result in collector.run_all():
+            log.info("startup collect: %s", result)
+    except Exception:
+        log.exception("startup collect failed")
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     ensure_database()
@@ -113,8 +123,9 @@ async def lifespan(app: FastAPI):
     )
 
     if settings.collect_on_startup:
-        for result in collector.run_all():
-            log.info("startup collect: %s", result)
+        threading.Thread(
+            target=_startup_collect, name="startup-collect", daemon=True
+        ).start()
 
     scheduler.add_job(collector.run, "interval", minutes=2, args=["flash"], id="flash")
     scheduler.add_job(collector.run, "interval", minutes=3, args=["quotes"], id="quotes")
