@@ -663,10 +663,10 @@ onMounted(() => {
           />
         </el-form-item>
         <el-form-item label="推广位 PID">
-          <el-input v-model="configDialog.form.taobao_pid" placeholder="如 mm_xxx_xxx_xxx" />
+          <el-input v-model="configDialog.form.taobao_pid" placeholder="推广位管理里的 mm_xxx_xxx_xxx，填了可不填 adzone_id" />
         </el-form-item>
         <el-form-item label="adzone_id">
-          <el-input v-model="configDialog.form.taobao_adzone_id" placeholder="推广位 ID，留空则取 PID 末段" />
+          <el-input v-model="configDialog.form.taobao_adzone_id" placeholder="推广位 ID（PID 最后一段数字），不是媒体备案 ID" />
         </el-form-item>
         <el-form-item label="物料 ID">
           <el-input v-model="configDialog.form.taobao_material_id" placeholder="物料精选库 ID，默认 3756（好券直播-综合）" />

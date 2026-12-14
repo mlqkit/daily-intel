@@ -46,6 +46,8 @@ class Settings(BaseSettings):
     tbk_adzone_id: str = ""
     # 物料精选升级版物料库 ID，默认 3756（好券直播-综合）
     tbk_material_id: str = "3756"
+    # 境外服务器访问淘宝网关常因 IPv6 黑洞握手超时：默认强制 IPv4
+    tbk_force_ipv4: bool = True
     # 多多进宝（拼多多联盟）
     pdd_client_id: str = ""
     pdd_client_secret: str = ""

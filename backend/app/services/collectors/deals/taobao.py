@@ -9,6 +9,7 @@
 """
 
 import hashlib
+import logging
 from datetime import datetime
 
 import httpx
@@ -17,7 +18,13 @@ from ....config import get_settings
 from ....utils.timeutil import now
 from .base import DealItem
 
-GATEWAY = "https://eco.taobao.com/router/rest"
+log = logging.getLogger("collector.deals.taobao")
+
+# 淘宝网关有两个入口，境外服务器到 eco 域名有时握手超时，回落到 gw 再试一次
+GATEWAYS = (
+    "https://eco.taobao.com/router/rest",
+    "https://gw.api.taobao.com/router/rest",
+)
 METHOD = "taobao.tbk.dg.material.recommend"
 DEFAULT_MATERIAL_ID = "3756"
 
@@ -94,6 +101,41 @@ def _pick_coupon(price_info: dict) -> tuple[float | None, datetime | None, datet
     return None, None, None
 
 
+def _client(timeout: int) -> httpx.Client:
+    """境外服务器默认强制 IPv4，避开 IPv6/握手超时；HTTPS_PROXY 环境变量自动生效。"""
+    if get_settings().tbk_force_ipv4:
+        transport = httpx.HTTPTransport(local_address="0.0.0.0")
+    else:
+        transport = httpx.HTTPTransport()
+    return httpx.Client(
+        transport=transport,
+        timeout=httpx.Timeout(timeout, connect=min(timeout, 6)),
+    )
+
+
+def _request(params: dict) -> dict:
+    """依次尝试淘宝的两个网关入口，全部失败时汇总原因。"""
+    timeout = get_settings().collect_timeout
+    failures: list[str] = []
+    for gateway in GATEWAYS:
+        host = gateway.split("/")[2]
+        try:
+            with _client(timeout) as client:
+                resp = client.post(gateway, data=params)
+                resp.raise_for_status()
+                return resp.json()
+        except httpx.HTTPStatusError as exc:
+            failures.append(f"{host} HTTP {exc.response.status_code}")
+        except Exception as exc:
+            failures.append(f"{host} {exc}")
+    log.warning("taobao gateways failed: %s", failures)
+    raise RuntimeError(
+        "淘宝联盟请求失败："
+        + "；".join(failures)
+        + "（如服务器在境外，请检查出口网络或配置 HTTPS_PROXY 代理）"
+    )
+
+
 def _fetch(cfg: dict) -> list[DealItem]:
     app_key = (cfg.get("taobao_app_key") or "").strip()
     app_secret = (cfg.get("taobao_app_secret") or "").strip()
@@ -125,15 +167,7 @@ def _fetch(cfg: dict) -> list[DealItem]:
     }
     params["sign"] = _sign(params, app_secret)
 
-    try:
-        with httpx.Client(timeout=get_settings().collect_timeout) as client:
-            resp = client.post(GATEWAY, data=params)
-            resp.raise_for_status()
-            payload = resp.json()
-    except httpx.HTTPStatusError as exc:
-        raise RuntimeError(f"淘宝联盟 HTTP {exc.response.status_code}") from exc
-    except Exception as exc:
-        raise RuntimeError(f"淘宝联盟请求失败：{exc}") from exc
+    payload = _request(params)
 
     error = payload.get("error_response")
     if isinstance(error, dict):
