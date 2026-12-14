@@ -4,7 +4,18 @@ import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import 'element-plus/es/components/message/style/css'
 import 'element-plus/es/components/message-box/style/css'
-import { DataLine, Delete, Edit, Plus, Refresh, Setting, Upload } from '@element-plus/icons-vue'
+import {
+  Aim,
+  DataLine,
+  Delete,
+  Edit,
+  Plus,
+  Refresh,
+  Setting,
+  ShoppingBag,
+  ShoppingCart,
+  Upload,
+} from '@element-plus/icons-vue'
 import { adminApi } from '../../api/admin'
 
 const router = useRouter()
@@ -34,11 +45,12 @@ const configDialog = reactive({
   secretSet: {},
   form: {},
 })
+const configTab = ref('taobao')
 
-const ALL_SOURCES = [
-  { value: 'zhizhizhi', label: '值得海淘' },
-  { value: 'taobao', label: '淘宝联盟' },
-  { value: 'pdd', label: '多多进宝' },
+const CONFIG_TABS = [
+  { value: 'zhizhizhi', label: '值得海淘', icon: Aim },
+  { value: 'taobao', label: '淘宝联盟', icon: ShoppingBag },
+  { value: 'pdd', label: '多多进宝', icon: ShoppingCart },
 ]
 
 const KIND_OPTIONS = [
@@ -293,6 +305,7 @@ async function openConfig() {
       pdd_pid: c.pdd_pid || '',
     }
     configDialog.testResult = null
+    configTab.value = 'taobao'
     configDialog.visible = true
   } catch (e) {
     ElMessage.error(e.message)
@@ -317,6 +330,56 @@ async function testTaobao() {
   } finally {
     configDialog.testing = false
   }
+}
+
+function isSourceOn(value) {
+  return configDialog.sources.includes(value)
+}
+
+function setSourceOn(value, on) {
+  const next = new Set(configDialog.sources)
+  if (on) next.add(value)
+  else next.delete(value)
+  configDialog.sources = CONFIG_TABS.map((t) => t.value).filter((v) => next.has(v))
+}
+
+function sourceState(value) {
+  const f = configDialog.form || {}
+  const enabled = isSourceOn(value)
+  if (value === 'zhizhizhi') {
+    return {
+      text: enabled ? '已启用 · 免凭证' : '未启用 · 免凭证',
+      tone: enabled ? 'ok' : 'idle',
+    }
+  }
+  const missing = []
+  if (value === 'taobao') {
+    if (!f.taobao_app_key) missing.push('App Key')
+    if (!configDialog.secretSet.taobao_app_secret && !f.taobao_app_secret) missing.push('Secret')
+    if (!f.taobao_pid && !f.taobao_adzone_id) missing.push('推广位')
+  } else {
+    if (!f.pdd_client_id) missing.push('Client ID')
+    if (!configDialog.secretSet.pdd_client_secret && !f.pdd_client_secret) missing.push('Secret')
+  }
+  return {
+    text: `${enabled ? '已启用' : '未启用'} · ${missing.length ? `缺 ${missing.length} 项` : '凭证齐全'}`,
+    tone: missing.length ? (enabled ? 'warn' : 'idle') : 'ok',
+  }
+}
+
+function onConfigTabKey(event) {
+  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
+  event.preventDefault()
+  const index = CONFIG_TABS.findIndex((t) => t.value === configTab.value)
+  let next = index
+  if (event.key === 'ArrowLeft') next = (index - 1 + CONFIG_TABS.length) % CONFIG_TABS.length
+  if (event.key === 'ArrowRight') next = (index + 1) % CONFIG_TABS.length
+  if (event.key === 'Home') next = 0
+  if (event.key === 'End') next = CONFIG_TABS.length - 1
+  configTab.value = CONFIG_TABS[next].value
+  requestAnimationFrame(() =>
+    document.getElementById(`cfg-tab-${configTab.value}`)?.focus(),
+  )
 }
 
 async function saveConfig() {
@@ -612,29 +675,136 @@ onMounted(() => {
     </el-dialog>
 
     <!-- 账号配置 -->
-    <el-dialog v-model="configDialog.visible" title="福利源账号配置" width="600px">
-      <el-alert
-        type="info"
-        :closable="false"
-        show-icon
-        title="淘宝联盟需开放平台 appkey/secret + 推广位 adzone_id；多多进宝需 client_id/secret + pid。账号本身不能直接调接口。"
-        style="margin-bottom: 16px"
-      />
-      <el-form label-width="120px">
-        <el-form-item label="启用的采集源">
-          <el-checkbox-group v-model="configDialog.sources">
-            <el-checkbox v-for="s in ALL_SOURCES" :key="s.value" :value="s.value">{{ s.label }}</el-checkbox>
-          </el-checkbox-group>
-        </el-form-item>
-        <el-divider content-position="left">淘宝联盟</el-divider>
-        <div class="test-row">
-          <el-button size="small" :loading="configDialog.testing" @click="testTaobao">测试拉取</el-button>
-          <span class="panel-sub">使用当前表单值，未保存也可测试；不会写入数据库</span>
+    <el-dialog
+      v-model="configDialog.visible"
+      class="cfg-dialog"
+      width="min(760px, 94vw)"
+      align-center
+    >
+      <template #header>
+        <div class="cfg-head">
+          <h2>福利源账号配置</h2>
+          <p>凭证只保存在服务端，保存后下一次采集生效</p>
         </div>
+      </template>
+
+      <div class="cfg-tabs" role="tablist" aria-label="采集源" @keydown="onConfigTabKey">
+        <button
+          v-for="tab in CONFIG_TABS"
+          :id="`cfg-tab-${tab.value}`"
+          :key="tab.value"
+          type="button"
+          role="tab"
+          class="cfg-tab"
+          :class="{ on: configTab === tab.value }"
+          :aria-selected="configTab === tab.value"
+          :aria-controls="`cfg-panel-${tab.value}`"
+          :tabindex="configTab === tab.value ? 0 : -1"
+          @click="configTab = tab.value"
+        >
+          <span class="cfg-tab-ico" aria-hidden="true">
+            <component :is="tab.icon" />
+          </span>
+          <span class="cfg-tab-main">
+            <span class="cfg-tab-name">{{ tab.label }}</span>
+            <span class="cfg-tab-state" :data-tone="sourceState(tab.value).tone">
+              {{ sourceState(tab.value).text }}
+            </span>
+          </span>
+          <span
+            v-if="isSourceOn(tab.value)"
+            class="cfg-tab-led"
+            role="img"
+            aria-label="已启用"
+          />
+        </button>
+      </div>
+
+      <!-- 值得海淘 -->
+      <section
+        v-show="configTab === 'zhizhizhi'"
+        id="cfg-panel-zhizhizhi"
+        role="tabpanel"
+        aria-labelledby="cfg-tab-zhizhizhi"
+        class="cfg-panel"
+      >
+        <header class="cfg-panel-head">
+          <div>
+            <h3>值得海淘</h3>
+            <p>公开优惠聚合源，无需账号凭证。</p>
+          </div>
+          <div class="cfg-switch">
+            <span>启用采集</span>
+            <el-switch
+              :model-value="isSourceOn('zhizhizhi')"
+              @change="(v) => setSourceOn('zhizhizhi', v)"
+            />
+          </div>
+        </header>
+        <p class="cfg-note">
+          开启后由定时任务自动抓取，无需填写任何字段。关闭后不再新增该来源的条目，已有数据保留。
+        </p>
+      </section>
+
+      <!-- 淘宝联盟 -->
+      <section
+        v-show="configTab === 'taobao'"
+        id="cfg-panel-taobao"
+        role="tabpanel"
+        aria-labelledby="cfg-tab-taobao"
+        class="cfg-panel"
+      >
+        <header class="cfg-panel-head">
+          <div>
+            <h3>淘宝联盟</h3>
+            <p>开放平台应用凭证。推广位填完整 PID 时，adzone_id 可留空自动取末段。</p>
+          </div>
+          <div class="cfg-switch">
+            <span>启用采集</span>
+            <el-switch
+              :model-value="isSourceOn('taobao')"
+              @change="(v) => setSourceOn('taobao', v)"
+            />
+          </div>
+        </header>
+
+        <el-form label-position="top" class="cfg-form">
+          <div class="cfg-grid">
+            <el-form-item label="App Key">
+              <el-input v-model="configDialog.form.taobao_app_key" placeholder="taobao appkey" />
+            </el-form-item>
+            <el-form-item label="App Secret">
+              <el-input
+                v-model="configDialog.form.taobao_app_secret"
+                type="password"
+                show-password
+                :placeholder="configDialog.secretSet.taobao_app_secret ? '已配置，留空则不修改' : 'taobao appsecret'"
+              />
+            </el-form-item>
+            <el-form-item label="推广位 PID">
+              <el-input v-model="configDialog.form.taobao_pid" placeholder="mm_xxx_xxx_xxx，填写后 adzone_id 可留空" />
+            </el-form-item>
+            <el-form-item label="adzone_id">
+              <el-input v-model="configDialog.form.taobao_adzone_id" placeholder="PID 最后一段数字，不是媒体备案 ID" />
+            </el-form-item>
+            <el-form-item label="物料 ID" class="cfg-span-2">
+              <el-input v-model="configDialog.form.taobao_material_id" placeholder="默认 3756（好券直播-综合）" />
+            </el-form-item>
+          </div>
+        </el-form>
+
+        <div class="cfg-test">
+          <el-button size="small" :loading="configDialog.testing" @click="testTaobao">
+            测试拉取
+          </el-button>
+          <span>使用当前表单值试拉，不写入数据库</span>
+        </div>
+
         <div
           v-if="configDialog.testResult"
-          class="test-result"
+          class="cfg-test-result"
           :class="{ 'is-error': !configDialog.testResult.ok }"
+          role="status"
         >
           <p v-if="configDialog.testResult.ok">
             拉取成功，共 {{ configDialog.testResult.count }} 条
@@ -645,51 +815,60 @@ onMounted(() => {
           <p v-else>测试失败：{{ configDialog.testResult.error }}</p>
           <ol v-if="configDialog.testResult.ok && configDialog.testResult.items.length">
             <li v-for="(it, i) in configDialog.testResult.items" :key="i">
-              <span class="test-title">{{ it.title }}</span>
+              <span class="cfg-test-title">{{ it.title }}</span>
               <span v-if="it.price !== null && it.price !== undefined" class="num">¥{{ it.price }}</span>
               <span v-else-if="it.price_text" class="muted">{{ it.price_text }}</span>
             </li>
           </ol>
         </div>
-        <el-form-item label="App Key">
-          <el-input v-model="configDialog.form.taobao_app_key" placeholder="taobao appkey" />
-        </el-form-item>
-        <el-form-item label="App Secret">
-          <el-input
-            v-model="configDialog.form.taobao_app_secret"
-            type="password"
-            show-password
-            :placeholder="configDialog.secretSet.taobao_app_secret ? '已配置，留空则不修改' : 'taobao appsecret'"
-          />
-        </el-form-item>
-        <el-form-item label="推广位 PID">
-          <el-input v-model="configDialog.form.taobao_pid" placeholder="推广位管理里的 mm_xxx_xxx_xxx，填了可不填 adzone_id" />
-        </el-form-item>
-        <el-form-item label="adzone_id">
-          <el-input v-model="configDialog.form.taobao_adzone_id" placeholder="推广位 ID（PID 最后一段数字），不是媒体备案 ID" />
-        </el-form-item>
-        <el-form-item label="物料 ID">
-          <el-input v-model="configDialog.form.taobao_material_id" placeholder="物料精选库 ID，默认 3756（好券直播-综合）" />
-        </el-form-item>
-        <el-divider content-position="left">多多进宝</el-divider>
-        <el-form-item label="Client ID">
-          <el-input v-model="configDialog.form.pdd_client_id" placeholder="pdd client_id" />
-        </el-form-item>
-        <el-form-item label="Client Secret">
-          <el-input
-            v-model="configDialog.form.pdd_client_secret"
-            type="password"
-            show-password
-            :placeholder="configDialog.secretSet.pdd_client_secret ? '已配置，留空则不修改' : 'pdd client_secret'"
-          />
-        </el-form-item>
-        <el-form-item label="推广位 PID">
-          <el-input v-model="configDialog.form.pdd_pid" placeholder="pdd pid" />
-        </el-form-item>
-      </el-form>
+      </section>
+
+      <!-- 多多进宝 -->
+      <section
+        v-show="configTab === 'pdd'"
+        id="cfg-panel-pdd"
+        role="tabpanel"
+        aria-labelledby="cfg-tab-pdd"
+        class="cfg-panel"
+      >
+        <header class="cfg-panel-head">
+          <div>
+            <h3>多多进宝</h3>
+            <p>拼多多联盟开放平台凭证，不填推广位 PID 时只采集商品。</p>
+          </div>
+          <div class="cfg-switch">
+            <span>启用采集</span>
+            <el-switch
+              :model-value="isSourceOn('pdd')"
+              @change="(v) => setSourceOn('pdd', v)"
+            />
+          </div>
+        </header>
+        <el-form label-position="top" class="cfg-form">
+          <div class="cfg-grid">
+            <el-form-item label="Client ID">
+              <el-input v-model="configDialog.form.pdd_client_id" placeholder="pdd client_id" />
+            </el-form-item>
+            <el-form-item label="Client Secret">
+              <el-input
+                v-model="configDialog.form.pdd_client_secret"
+                type="password"
+                show-password
+                :placeholder="configDialog.secretSet.pdd_client_secret ? '已配置，留空则不修改' : 'pdd client_secret'"
+              />
+            </el-form-item>
+            <el-form-item label="推广位 PID" class="cfg-span-2">
+              <el-input v-model="configDialog.form.pdd_pid" placeholder="pdd pid（可选）" />
+            </el-form-item>
+          </div>
+        </el-form>
+      </section>
+
       <template #footer>
         <el-button @click="configDialog.visible = false">取消</el-button>
-        <el-button type="primary" :loading="configDialog.saving" @click="saveConfig">保存</el-button>
+        <el-button type="primary" :loading="configDialog.saving" @click="saveConfig">
+          保存配置
+        </el-button>
       </template>
     </el-dialog>
   </div>
@@ -793,46 +972,263 @@ h1 {
   width: 100%;
 }
 
-.test-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin-bottom: var(--space-2);
+/* ---------- 福利源配置弹窗 ---------- */
+.cfg-head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  letter-spacing: 0.06em;
+  color: var(--ink);
 }
 
-.test-result {
-  border: 1px solid var(--line);
-  background: var(--admin-surface);
-  padding: var(--space-2) var(--space-3);
-  margin-bottom: var(--space-3);
-  font-size: var(--text-sm);
-  max-height: 220px;
+.cfg-dialog :deep(.el-dialog__body) {
+  max-height: min(72vh, 640px);
   overflow: auto;
 }
 
-.test-result.is-error {
-  border-color: #e6a23c;
-  color: #b26a00;
+.cfg-head p {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-xs);
+  color: var(--ink-4);
+  letter-spacing: 0.03em;
 }
 
-.test-result p {
-  margin: 0 0 var(--space-1);
+.cfg-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
 }
 
-.test-result ol {
+.cfg-tab {
+  position: relative;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 10px var(--space-2) 9px var(--space-3);
+  text-align: left;
+  background: var(--admin-subtle);
+  border: 1px solid var(--line);
+  border-top: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  transition: background 0.16s, border-color 0.16s;
+}
+
+.cfg-tab:hover {
+  background: var(--admin-hover);
+}
+
+.cfg-tab.on {
+  background: var(--admin-surface);
+  border-color: var(--line);
+  border-top-color: var(--deal);
+}
+
+.cfg-tab:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.cfg-tab-ico {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--ink-4);
+  background: var(--admin-surface);
+}
+
+.cfg-tab.on .cfg-tab-ico {
+  color: var(--ink);
+  border-color: var(--ink-4);
+}
+
+.cfg-tab-ico svg {
+  width: 15px;
+  height: 15px;
+}
+
+.cfg-tab-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+
+.cfg-tab-name {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: 0.04em;
+}
+
+.cfg-tab-state {
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--ink-4);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cfg-tab-state[data-tone='ok'] {
+  color: #047857;
+}
+
+.cfg-tab-state[data-tone='warn'] {
+  color: var(--gold);
+}
+
+.cfg-tab-led {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  align-self: start;
+  margin-top: 4px;
+  border-radius: 50%;
+  background: var(--down);
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.12);
+}
+
+.cfg-panel {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: var(--space-4) var(--space-4) var(--space-3);
+  background: var(--admin-surface);
+}
+
+.cfg-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-bottom: var(--space-3);
+  margin-bottom: var(--space-3);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.cfg-panel-head h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  letter-spacing: 0.06em;
+}
+
+.cfg-panel-head p {
+  margin: var(--space-1) 0 0;
+  max-width: 46ch;
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  color: var(--ink-4);
+}
+
+.cfg-switch {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.cfg-note {
+  margin: 0;
+  padding: var(--space-3);
+  background: var(--admin-subtle);
+  border-left: 2px solid var(--line);
+  font-size: var(--text-sm);
+  line-height: 1.7;
+  color: var(--ink-3);
+}
+
+.cfg-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--space-4);
+}
+
+.cfg-span-2 {
+  grid-column: 1 / -1;
+}
+
+.cfg-form :deep(.el-form-item) {
+  margin-bottom: var(--space-3);
+}
+
+.cfg-form :deep(.el-form-item__label) {
+  padding: 0 0 4px;
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--ink-3);
+  letter-spacing: 0.03em;
+}
+
+.cfg-test {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-top: var(--space-1);
+}
+
+.cfg-test span {
+  font-size: var(--text-xs);
+  color: var(--ink-4);
+}
+
+.cfg-test-result {
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--down);
+  background: var(--tint-ok);
+  font-size: var(--text-sm);
+  max-height: 200px;
+  overflow: auto;
+}
+
+.cfg-test-result.is-error {
+  border-left-color: var(--gold);
+  background: var(--tint-warn);
+  color: #92400E;
+}
+
+.cfg-test-result p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.cfg-test-result p + ol {
+  margin-top: var(--space-1);
+}
+
+.cfg-test-result ol {
   margin: 0;
   padding-left: 1.4em;
   display: grid;
-  gap: 4px;
+  gap: 3px;
 }
 
-.test-title {
+.cfg-test-title {
   display: inline-block;
-  max-width: 72%;
+  max-width: 74%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   vertical-align: bottom;
   margin-right: var(--space-2);
+}
+
+@media (max-width: 560px) {
+  .cfg-tabs,
+  .cfg-grid {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

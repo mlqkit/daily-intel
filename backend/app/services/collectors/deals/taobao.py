@@ -9,6 +9,7 @@
 """
 
 import hmac
+import json
 import logging
 from datetime import datetime
 from hashlib import sha256
@@ -152,7 +153,8 @@ def _request(method: str, app_key: str, app_secret: str, business: dict) -> dict
         "v": "2.0",
         "timestamp": now().strftime("%Y-%m-%d %H:%M:%S"),
         "sign_method": "hmac-sha256",
-        "simplify": "true",
+        # 关闭 simplify，空结果也保留完整响应节点，便于解析与排查
+        "simplify": "false",
     }
     public["sign"] = _sign({**public, **business}, app_secret)
 
@@ -238,7 +240,24 @@ def _fetch(cfg: dict) -> list[DealItem]:
     )
     body = payload.get(response_key)
     if not isinstance(body, dict):
-        raise RuntimeError(f"淘宝联盟返回结构异常：缺少 {response_key}")
+        # 兼容返回键名差异；simplify 关闭后仍可能遇到空响应
+        body = next(
+            (
+                value
+                for key, value in payload.items()
+                if key.endswith("_response") and isinstance(value, dict)
+            ),
+            None,
+        )
+    if not isinstance(body, dict):
+        others = {k: v for k, v in payload.items() if k != "error_response"}
+        if not any(others.values()):
+            log.warning("taobao %s 返回空响应，按 0 条处理", used_method)
+            return []
+        snippet = json.dumps(payload, ensure_ascii=False)[:300]
+        raise RuntimeError(
+            f"淘宝联盟返回结构异常：缺少 {response_key}（返回：{snippet}）"
+        )
     items = _as_list(body.get("result_list") or {}, "map_data")
 
     out: list[DealItem] = []
