@@ -8,9 +8,10 @@
 凭证缺失或接口报错会抛出带原因的错误，由上层透传到管理端，不再静默返回空。
 """
 
-import hashlib
+import hmac
 import logging
 from datetime import datetime
+from hashlib import sha256
 
 import httpx
 
@@ -30,20 +31,32 @@ DEFAULT_MATERIAL_ID = "3756"
 
 
 def _resolve_adzone_id(cfg: dict) -> str:
-    """adzone_id 优先取配置；只填了推广位 PID 时取 PID 最后一段（mm_xx_xx_数字）。"""
+    """解析推广位 ID。
+
+    adzone_id 优先取配置；PID 格式为 mm_账户_媒体ID_推广位ID。
+    常见误填是把媒体 ID 当成 adzone_id，此时自动改用 PID 末段。
+    """
     adzone_id = (cfg.get("taobao_adzone_id") or "").strip()
-    if adzone_id:
-        return adzone_id
     pid = (cfg.get("taobao_pid") or "").strip()
     parts = pid.split("_")
-    if len(parts) == 4 and parts[3].isdigit():
-        return parts[3]
-    return ""
+    pid_ok = len(parts) == 4 and parts[2].isdigit() and parts[3].isdigit()
+    pid_adzone = parts[3] if pid_ok else ""
+    pid_site = parts[2] if pid_ok else ""
+
+    if adzone_id:
+        if pid_adzone and (not adzone_id.isdigit() or adzone_id == pid_site):
+            log.warning("淘宝联盟 adzone_id=%s 不是推广位 ID，改用 PID 末段 %s", adzone_id, pid_adzone)
+            return pid_adzone
+        return adzone_id
+    return pid_adzone
 
 
 def _sign(params: dict, secret: str) -> str:
-    raw = secret + "".join(f"{k}{params[k]}" for k in sorted(params)) + secret
-    return hashlib.md5(raw.encode("utf-8")).hexdigest().upper()
+    """HMAC-SHA256 签名，与官方 SDK 默认的 sign_method 一致。"""
+    raw = "".join(f"{k}{params[k]}" for k in sorted(params))
+    return hmac.new(
+        secret.encode("utf-8"), raw.encode("utf-8"), sha256
+    ).hexdigest().upper()
 
 
 def _to_float(value) -> float | None:
@@ -113,15 +126,26 @@ def _client(timeout: int) -> httpx.Client:
     )
 
 
-def _request(params: dict) -> dict:
-    """依次尝试淘宝的两个网关入口，全部失败时汇总原因。"""
+def _request(app_key: str, app_secret: str, business: dict) -> dict:
+    """按官方 SDK 的方式发起请求：公共参数放 query、业务参数放 body。"""
+    public = {
+        "method": METHOD,
+        "app_key": app_key,
+        "format": "json",
+        "v": "2.0",
+        "timestamp": now().strftime("%Y-%m-%d %H:%M:%S"),
+        "sign_method": "hmac-sha256",
+        "simplify": "true",
+    }
+    public["sign"] = _sign({**public, **business}, app_secret)
+
     timeout = get_settings().collect_timeout
     failures: list[str] = []
     for gateway in GATEWAYS:
         host = gateway.split("/")[2]
         try:
             with _client(timeout) as client:
-                resp = client.post(gateway, data=params)
+                resp = client.post(gateway, params=public, data=business)
                 resp.raise_for_status()
                 return resp.json()
         except httpx.HTTPStatusError as exc:
@@ -153,21 +177,14 @@ def _fetch(cfg: dict) -> list[DealItem]:
         raise RuntimeError("淘宝联盟凭证不完整，缺少：" + "、".join(missing))
 
     material_id = (cfg.get("taobao_material_id") or "").strip() or DEFAULT_MATERIAL_ID
-    params = {
-        "method": METHOD,
-        "app_key": app_key,
-        "sign_method": "md5",
-        "timestamp": now().strftime("%Y-%m-%d %H:%M:%S"),
-        "format": "json",
-        "v": "2.0",
+    business = {
         "adzone_id": adzone_id,
         "material_id": material_id,
         "page_no": "1",
         "page_size": "100",
     }
-    params["sign"] = _sign(params, app_secret)
 
-    payload = _request(params)
+    payload = _request(app_key, app_secret, business)
 
     error = payload.get("error_response")
     if isinstance(error, dict):
@@ -175,7 +192,9 @@ def _fetch(cfg: dict) -> list[DealItem]:
         sub_code = error.get("sub_code")
         detail = error.get("sub_msg") or error.get("msg") or "未知错误"
         label = f"{code}/{sub_code}" if sub_code else str(code)
-        raise RuntimeError(f"淘宝联盟接口错误 {label}：{detail}")
+        raise RuntimeError(
+            f"淘宝联盟接口错误 {label}：{detail}（实际传参 adzone_id={adzone_id}）"
+        )
 
     body = payload.get("tbk_dg_material_recommend_response")
     if not isinstance(body, dict):
