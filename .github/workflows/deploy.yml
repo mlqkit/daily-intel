@@ -55,6 +55,9 @@ jobs:
           context: ${{ matrix.context }}
           platforms: linux/arm64
           push: true
+          # 仅前端镜像使用；后端 Dockerfile 无此 ARG 会被忽略
+          build-args: |
+            VITE_SITE_URL=${{ vars.VITE_SITE_URL }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha

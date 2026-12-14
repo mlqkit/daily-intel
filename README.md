@@ -262,6 +262,23 @@ location /api/ {
 }
 ```
 
+## SEO
+
+站点是 Vue SPA，SEO 采用「构建期预渲染 + 运行时 head 管理」两层：
+
+- **每路由静态页**：`npm run build` 后自动执行 `frontend/scripts/prerender.mjs`，为 `/`、`/flash`、`/deals`、`/gold`、`/fuel` 各生成带独立 `<title>`、`description`、`keywords`、Open Graph、Twitter Card、canonical 与 JSON-LD 的 `index.html`，非 JS 爬虫（社交分享、百度等）可读到正确的每页元信息与 `<noscript>` 兜底内容。
+- **运行时 head 管理**：`frontend/src/seo/head.js` 在路由切换时同步更新上述标签，保证 SPA 内部跳转元信息一致；`/admin` 自动 `noindex,nofollow`。
+- **robots.txt / sitemap.xml**：构建时生成到 `dist/`，robots 放行公开页、屏蔽 `/admin` 与 `/api`，并声明 sitemap 地址。
+
+**必须配置站点域名**，否则 canonical / sitemap 会指向占位域名：
+
+```env
+# frontend/.env（本地构建）或 CI 的仓库变量 vars.VITE_SITE_URL
+VITE_SITE_URL=https://你的域名
+```
+
+> 页面主体（列表数据）仍为客户端渲染。若要内容级 SSR，需构建时能连后端取数，当前 CI 单独构建前端镜像不满足该前提，故采用上述「元信息预渲染」方案。
+
 ## 贡献
 
 欢迎 Issue 与 Pull Request。

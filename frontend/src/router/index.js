@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { reportPageView } from '../utils/track'
+import { applySeo } from '../seo/head'
 
 const routes = [
   {
@@ -92,8 +93,7 @@ const router = createRouter({
 router.beforeEach(() => true)
 
 router.afterEach((to) => {
-  const title = to.meta?.title
-  document.title = title && title !== '情报台' ? `${title} · 情报台` : '情报台'
+  applySeo(to)
   reportPageView(to.path)
 })
 
