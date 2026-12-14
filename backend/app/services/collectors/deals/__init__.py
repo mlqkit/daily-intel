@@ -7,10 +7,11 @@ from .registry import ADAPTERS, SOURCE_LABELS
 
 log = logging.getLogger("collector.deals")
 
-__all__ = ["ADAPTERS", "SOURCE_LABELS", "fetch_deals"]
+__all__ = ["ADAPTERS", "SOURCE_LABELS", "enabled_sources", "fetch_deals"]
 
 
-def _enabled_keys(config: dict | None) -> list[str]:
+def enabled_sources(config: dict | None) -> list[str]:
+    """后台启用的采集源列表。"""
     if config is not None and "deals_sources" in config:
         raw = config["deals_sources"]
     else:
@@ -18,8 +19,12 @@ def _enabled_keys(config: dict | None) -> list[str]:
     return [s.strip() for s in raw.split(",") if s.strip()]
 
 
-def fetch_deals(sources: list[str] | None = None, config: dict | None = None) -> list[dict]:
-    keys = sources if sources is not None else _enabled_keys(config)
+def fetch_deals(
+    sources: list[str] | None = None,
+    config: dict | None = None,
+    errors: list[str] | None = None,
+) -> list[dict]:
+    keys = sources if sources is not None else enabled_sources(config)
     cfg = config or {}
     out: list[dict] = []
     for key in keys:
@@ -30,4 +35,6 @@ def fetch_deals(sources: list[str] | None = None, config: dict | None = None) ->
             out.extend(item.to_dict() for item in adapter.fetch(cfg))
         except Exception as exc:  # 单个源失败不影响其它源
             log.warning("deals source %s failed: %s", key, exc)
+            if errors is not None:
+                errors.append(f"{adapter.label}：{exc}")
     return out

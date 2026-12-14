@@ -77,7 +77,9 @@ export const adminApi = {
   createDeal: (payload) => http.post('/admin/deals', payload),
   updateDeal: (id, payload) => http.patch(`/admin/deals/${id}`, payload),
   deleteDeal: (id) => http.delete(`/admin/deals/${id}`),
+  bulkDeleteDeals: (ids) => http.post('/admin/deals/bulk-delete', { ids }),
   collectDeals: (source) => http.post('/admin/deals/collect', null, { params: { source } }),
+  testDeals: (source, payload) => http.post('/admin/deals/test', payload, { params: { source } }),
 
   dealCategories: () => http.get('/admin/deal-categories'),
   createDealCategory: (payload) => http.post('/admin/deal-categories', payload),

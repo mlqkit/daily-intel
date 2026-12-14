@@ -83,6 +83,19 @@ class DealUpdate(BaseModel):
     status: str | None = Field(default=None, max_length=16)
 
 
+class DealBulkDelete(BaseModel):
+    ids: list[int] = Field(min_length=1, max_length=500)
+
+
+class DealTestIn(BaseModel):
+    """测试拉取时可传未保存的凭证；留空则回落到已保存配置。"""
+
+    taobao_app_key: str | None = Field(default=None, max_length=128)
+    taobao_app_secret: str | None = Field(default=None, max_length=512)
+    taobao_pid: str | None = Field(default=None, max_length=128)
+    taobao_adzone_id: str | None = Field(default=None, max_length=128)
+
+
 class DealCategoryOut(ORM):
     id: int
     name: str

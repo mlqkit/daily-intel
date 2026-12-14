@@ -94,12 +94,58 @@ def _collect_deals(db: Session) -> int:
     return _ingest_deals(db, deals.fetch_deals(config=cfg))
 
 
-def collect_deals_source(db: Session, source: str) -> int:
-    """只采集某个福利源，供管理端按源手动触发。"""
+def collect_deals_source(db: Session, source: str) -> dict:
+    """只采集某个福利源，供管理端按源手动触发；返回条数与各源错误。"""
     if source not in deals.ADAPTERS:
         raise ValueError(f"未知福利源：{source}")
     cfg = load_deal_config(db)
-    return _ingest_deals(db, deals.fetch_deals(sources=[source], config=cfg))
+    errors: list[str] = []
+    items = deals.fetch_deals(sources=[source], config=cfg, errors=errors)
+    return {"source": source, "count": _ingest_deals(db, items), "errors": errors}
+
+
+def collect_deals_all(db: Session) -> dict:
+    """按后台启用的源逐个采集，聚合条数与错误，供“全部源”按钮使用。"""
+    _expire_deals(db)
+    cfg = load_deal_config(db)
+    errors: list[str] = []
+    count = 0
+    for source in deals.enabled_sources(cfg):
+        try:
+            result = collect_deals_source(db, source)
+        except ValueError as exc:
+            errors.append(str(exc))
+            continue
+        count += result["count"]
+        errors.extend(result["errors"])
+    return {"count": count, "errors": errors}
+
+
+def test_deals_source(
+    db: Session, source: str, overrides: dict | None = None
+) -> dict:
+    """试拉某个福利源：不写库，直接返回条数、示例与错误。"""
+    if source not in deals.ADAPTERS:
+        raise ValueError(f"未知福利源：{source}")
+    cfg = load_deal_config(db)
+    for key, value in (overrides or {}).items():
+        if value:
+            cfg[key] = value
+    adapter = deals.ADAPTERS[source]
+    try:
+        items = adapter.fetch(cfg)
+    except Exception as exc:
+        return {"ok": False, "count": 0, "items": [], "error": str(exc)}
+    sample = [
+        {
+            "title": item.title,
+            "price": item.price,
+            "price_text": item.price_text,
+            "mall": item.mall,
+        }
+        for item in items[:10]
+    ]
+    return {"ok": True, "count": len(items), "items": sample, "error": ""}
 
 
 def _collect_quotes(db: Session) -> int:

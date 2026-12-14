@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from ..db import get_db
 from ..models import Deal, DealCategory, DealClick, DealTag
 from ..schemas import (
+    DealBulkDelete,
     DealCategoryIn,
     DealCategoryOut,
     DealConfigIn,
@@ -17,6 +18,7 @@ from ..schemas import (
     DealOut,
     DealTagIn,
     DealTagOut,
+    DealTestIn,
     DealUpdate,
     Page,
 )
@@ -91,9 +93,27 @@ def list_deals(
 @router.post("/deals/collect")
 def collect_deals(source: str | None = None, db: Session = Depends(get_db)):
     try:
-        if source:
-            return {"ok": True, "count": collector.collect_deals_source(db, source)}
-        return collector.run("deals")
+        result = (
+            collector.collect_deals_source(db, source)
+            if source
+            else collector.collect_deals_all(db)
+        )
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
+    errors = result["errors"]
+    return {"ok": not errors, "count": result["count"], "errors": errors}
+
+
+@router.post("/deals/test")
+def test_deals(
+    source: str = Query("taobao"),
+    payload: DealTestIn | None = None,
+    db: Session = Depends(get_db),
+):
+    """试拉指定福利源：只验证凭证与接口，不入库。"""
+    overrides = payload.model_dump(exclude_none=True) if payload else {}
+    try:
+        return collector.test_deals_source(db, source, overrides)
     except ValueError as exc:
         raise HTTPException(400, str(exc))
 
@@ -146,6 +166,18 @@ def delete_deal(deal_id: int, db: Session = Depends(get_db)):
     db.delete(deal)
     db.commit()
     return {"ok": True}
+
+
+@router.post("/deals/bulk-delete")
+def bulk_delete_deals(payload: DealBulkDelete, db: Session = Depends(get_db)):
+    ids = list(dict.fromkeys(payload.ids))
+    deals = db.query(Deal).filter(Deal.id.in_(ids)).all()
+    if not deals:
+        raise HTTPException(404, "条目不存在")
+    for deal in deals:
+        db.delete(deal)
+    db.commit()
+    return {"ok": True, "deleted": len(deals)}
 
 
 # ---------------- 分类 ----------------

@@ -15,6 +15,8 @@ const page = ref(1)
 const size = 20
 const loading = ref(false)
 const busy = ref('')
+const tableRef = ref(null)
+const selectedIds = ref([])
 
 const filters = reactive({ keyword: '', kind: '', source: '', status: '' })
 const categories = ref([])
@@ -23,7 +25,15 @@ const tags = ref([])
 const dialog = reactive({ visible: false, mode: 'create', id: null, form: blankForm() })
 const catDialog = reactive({ visible: false, name: '', kind: '' })
 const tagDialog = reactive({ visible: false, name: '', color: '' })
-const configDialog = reactive({ visible: false, saving: false, sources: [], secretSet: {}, form: {} })
+const configDialog = reactive({
+  visible: false,
+  saving: false,
+  testing: false,
+  testResult: null,
+  sources: [],
+  secretSet: {},
+  form: {},
+})
 
 const ALL_SOURCES = [
   { value: 'zhizhizhi', label: '值得海淘' },
@@ -81,6 +91,8 @@ async function load() {
     const res = await adminApi.deals(params)
     rows.value = res.items
     total.value = res.total
+    tableRef.value?.clearSelection()
+    selectedIds.value = []
   } catch (e) {
     ElMessage.error(e.message)
   } finally {
@@ -171,12 +183,49 @@ async function remove(row) {
   }
 }
 
+function onSelectionChange(selection) {
+  selectedIds.value = selection.map((r) => r.id)
+}
+
+async function removeSelected() {
+  const count = selectedIds.value.length
+  if (!count) return
+  try {
+    await ElMessageBox.confirm(`确定删除选中的 ${count} 条福利？删除后不可恢复。`, '批量删除确认', {
+      type: 'warning',
+      confirmButtonText: '删除',
+    })
+  } catch {
+    return
+  }
+  busy.value = 'bulk-delete'
+  try {
+    const res = await adminApi.bulkDeleteDeals(selectedIds.value)
+    ElMessage.success(`已删除 ${res.deleted} 条`)
+    await load()
+    if (!rows.value.length && page.value > 1) {
+      page.value -= 1
+      await load()
+    }
+  } catch (e) {
+    ElMessage.error(e.message)
+  } finally {
+    busy.value = ''
+  }
+}
+
 async function doCollect(source) {
   busy.value = source || 'all'
   try {
     const res = await adminApi.collectDeals(source || undefined)
-    if (res.ok) ElMessage.success(`采集完成，新增 ${res.count} 条`)
-    else ElMessage.error(`采集失败：${res.error || '未知原因'}`)
+    if (res.ok) {
+      ElMessage.success(`采集完成，新增 ${res.count} 条`)
+    } else {
+      const errors = (res.errors || []).join('\n')
+      ElMessageBox.alert(errors || '采集失败，未知原因', `采集异常（新增 ${res.count} 条）`, {
+        type: 'warning',
+      })
+    }
     await load()
   } catch (e) {
     ElMessage.error(e.message)
@@ -242,9 +291,29 @@ async function openConfig() {
       pdd_client_secret: '',
       pdd_pid: c.pdd_pid || '',
     }
+    configDialog.testResult = null
     configDialog.visible = true
   } catch (e) {
     ElMessage.error(e.message)
+  }
+}
+
+async function testTaobao() {
+  configDialog.testing = true
+  configDialog.testResult = null
+  try {
+    const f = configDialog.form
+    const res = await adminApi.testDeals('taobao', {
+      taobao_app_key: f.taobao_app_key?.trim() || undefined,
+      taobao_app_secret: f.taobao_app_secret?.trim() || undefined,
+      taobao_pid: f.taobao_pid?.trim() || undefined,
+      taobao_adzone_id: f.taobao_adzone_id?.trim() || undefined,
+    })
+    configDialog.testResult = res
+  } catch (e) {
+    configDialog.testResult = { ok: false, count: 0, items: [], error: e.message }
+  } finally {
+    configDialog.testing = false
   }
 }
 
@@ -335,10 +404,31 @@ onMounted(() => {
           <el-option v-for="o in STATUS_OPTIONS" :key="o.value" :label="o.label" :value="o.value" />
         </el-select>
         <el-button type="primary" plain @click="search">查询</el-button>
+        <span class="spacer" />
+        <el-button
+          type="danger"
+          plain
+          :icon="Delete"
+          :disabled="!selectedIds.length"
+          :loading="busy === 'bulk-delete'"
+          @click="removeSelected"
+        >
+          批量删除{{ selectedIds.length ? `（${selectedIds.length}）` : '' }}
+        </el-button>
       </div>
     </section>
 
-    <el-table v-loading="loading" :data="rows" border stripe class="table">
+    <el-table
+      ref="tableRef"
+      v-loading="loading"
+      :data="rows"
+      row-key="id"
+      border
+      stripe
+      class="table"
+      @selection-change="onSelectionChange"
+    >
+      <el-table-column type="selection" width="46" />
       <el-table-column prop="id" label="ID" width="70" />
       <el-table-column label="类型" width="80">
         <template #default="{ row }">
@@ -535,6 +625,30 @@ onMounted(() => {
           </el-checkbox-group>
         </el-form-item>
         <el-divider content-position="left">淘宝联盟</el-divider>
+        <div class="test-row">
+          <el-button size="small" :loading="configDialog.testing" @click="testTaobao">测试拉取</el-button>
+          <span class="panel-sub">使用当前表单值，未保存也可测试；不会写入数据库</span>
+        </div>
+        <div
+          v-if="configDialog.testResult"
+          class="test-result"
+          :class="{ 'is-error': !configDialog.testResult.ok }"
+        >
+          <p v-if="configDialog.testResult.ok">
+            拉取成功，共 {{ configDialog.testResult.count }} 条
+            <span v-if="configDialog.testResult.count > 0">
+              （示例前 {{ configDialog.testResult.items.length }} 条）
+            </span>
+          </p>
+          <p v-else>测试失败：{{ configDialog.testResult.error }}</p>
+          <ol v-if="configDialog.testResult.ok && configDialog.testResult.items.length">
+            <li v-for="(it, i) in configDialog.testResult.items" :key="i">
+              <span class="test-title">{{ it.title }}</span>
+              <span v-if="it.price !== null && it.price !== undefined" class="num">¥{{ it.price }}</span>
+              <span v-else-if="it.price_text" class="muted">{{ it.price_text }}</span>
+            </li>
+          </ol>
+        </div>
         <el-form-item label="App Key">
           <el-input v-model="configDialog.form.taobao_app_key" placeholder="taobao appkey" />
         </el-form-item>
@@ -550,7 +664,7 @@ onMounted(() => {
           <el-input v-model="configDialog.form.taobao_pid" placeholder="如 mm_xxx_xxx_xxx" />
         </el-form-item>
         <el-form-item label="adzone_id">
-          <el-input v-model="configDialog.form.taobao_adzone_id" placeholder="推广位 ID" />
+          <el-input v-model="configDialog.form.taobao_adzone_id" placeholder="推广位 ID，留空则取 PID 末段" />
         </el-form-item>
         <el-divider content-position="left">多多进宝</el-divider>
         <el-form-item label="Client ID">
@@ -672,5 +786,48 @@ h1 {
 
 .manage-table {
   width: 100%;
+}
+
+.test-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.test-result {
+  border: 1px solid var(--line);
+  background: var(--admin-surface);
+  padding: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-3);
+  font-size: var(--text-sm);
+  max-height: 220px;
+  overflow: auto;
+}
+
+.test-result.is-error {
+  border-color: #e6a23c;
+  color: #b26a00;
+}
+
+.test-result p {
+  margin: 0 0 var(--space-1);
+}
+
+.test-result ol {
+  margin: 0;
+  padding-left: 1.4em;
+  display: grid;
+  gap: 4px;
+}
+
+.test-title {
+  display: inline-block;
+  max-width: 72%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+  margin-right: var(--space-2);
 }
 </style>
