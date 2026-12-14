@@ -6,9 +6,11 @@ from datetime import datetime, timedelta
 from sqlalchemy import delete
 from sqlalchemy.orm import Session
 
+from ..config import get_settings
 from ..db import SessionLocal
 from ..models import (
     Deal,
+    DealClick,
     FuelPrice,
     GoldMinute,
     GoldPoint,
@@ -18,12 +20,14 @@ from ..models import (
     QuoteSnapshot,
     RssArticle,
     RssSource,
+    deal_tag_link,
 )
 from ..utils.timeutil import now
 from .collectors import deals, flash, fuel, gold_cn, kline, quotes
 from .collectors import rss as rss_collector
 from .deal_config import load_deal_config
 from .dedupe import fingerprint, is_duplicate_title
+from .orders import sync_pdd_orders
 
 log = logging.getLogger("collector")
 
@@ -49,15 +53,24 @@ def _ingest_deals(db: Session, items: list[dict]) -> int:
     if not items:
         return 0
 
+    # external_id 是全表唯一的，必须对所有历史记录判重（不能只看最近 30 天）
+    item_ids = [item["external_id"] for item in items]
+    known_ids = {
+        row[0]
+        for row in db.query(Deal.external_id)
+        .filter(Deal.external_id.in_(item_ids))
+        .all()
+    }
+
+    # 指纹与近似标题只回看近期，用于跨来源去重
     since = now() - timedelta(days=DEAL_DEDUPE_DAYS)
     recent = (
-        db.query(Deal.external_id, Deal.fingerprint, Deal.title)
+        db.query(Deal.fingerprint, Deal.title)
         .filter(Deal.created_at >= since)
         .all()
     )
-    known_ids = {r[0] for r in recent}
-    known_fps = {r[1] for r in recent if r[1]}
-    known_titles = [r[2] for r in recent]
+    known_fps = {r[0] for r in recent if r[0]}
+    known_titles = [r[1] for r in recent]
 
     added = 0
     for item in items:
@@ -87,11 +100,56 @@ def _expire_deals(db: Session) -> int:
     return changed
 
 
+def _cleanup_data(db: Session) -> int:
+    """清理历史数据：自动采集的福利按保留天数删除，点击明细按日期清理。"""
+    settings = get_settings()
+    deal_cutoff = now() - timedelta(days=max(7, settings.deals_retention_days))
+    stale = (
+        db.query(Deal.id)
+        .filter(Deal.is_manual.is_(False), Deal.created_at < deal_cutoff)
+        .all()
+    )
+    ids = [row[0] for row in stale]
+    removed = 0
+    for i in range(0, len(ids), 500):
+        chunk = ids[i : i + 500]
+        db.execute(deal_tag_link.delete().where(deal_tag_link.c.deal_id.in_(chunk)))
+        db.query(Deal).filter(Deal.id.in_(chunk)).delete(synchronize_session=False)
+        removed += len(chunk)
+
+    click_cutoff = (
+        now() - timedelta(days=max(30, settings.click_retention_days))
+    ).strftime("%Y-%m-%d")
+    clicks = (
+        db.query(DealClick)
+        .filter(DealClick.click_date < click_cutoff)
+        .delete(synchronize_session=False)
+    )
+    db.commit()
+    log.info("cleanup: removed %s deals, %s clicks", removed, clicks)
+    return removed + clicks
+
+
 def _collect_deals(db: Session) -> int:
     """拉取所有启用的福利源入库，并顺带清理过期条目。"""
     _expire_deals(db)
     cfg = load_deal_config(db)
     return _ingest_deals(db, deals.fetch_deals(config=cfg))
+
+
+def run_orders() -> dict:
+    """独立调度：同步推广订单（不放进 run_all，避免未配置 PDD 时每次启动报错）。"""
+    db = SessionLocal()
+    try:
+        result = sync_pdd_orders(db)
+        log.info("pdd orders synced: %s", result)
+        return {"task": "pdd_orders", "ok": True, **result}
+    except Exception as exc:
+        db.rollback()
+        log.warning("sync pdd orders failed: %s", exc)
+        return {"task": "pdd_orders", "ok": False, "error": str(exc)}
+    finally:
+        db.close()
 
 
 def collect_deals_source(db: Session, source: str) -> dict:
@@ -335,6 +393,7 @@ TASKS = {
     "fuel": _collect_fuel,
     "rss": _collect_rss,
     "gold_cn": _collect_gold_cn,
+    "cleanup": _cleanup_data,
 }
 
 

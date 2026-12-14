@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from .config import get_settings
 from .db import SessionLocal, ensure_database, init_models
 from .models import DealCategory, GeoCache, RssSource
-from .routers import admin, admin_deals, deals, flash, fuel, market, rss, stats
+from .routers import admin, admin_deals, admin_orders, deals, flash, fuel, market, rss, stats
 from .services import collector, tracking
 from .services.deal_config import load_deal_config
 from .utils.timeutil import now, setup_logging
@@ -144,9 +144,15 @@ async def lifespan(app: FastAPI):
     scheduler.add_job(
         collector.run, "interval", minutes=deals_minutes, args=["deals"], id="deals"
     )
+    scheduler.add_job(
+        collector.run_orders, "interval", minutes=30, id="pdd_orders"
+    )
     scheduler.add_job(collector.run, "interval", minutes=20, args=["rss"], id="rss")
     scheduler.add_job(collector.run, "interval", hours=6, args=["fuel"], id="fuel")
     scheduler.add_job(collector.run, "cron", hour=7, args=["kline"], id="kline")
+    scheduler.add_job(
+        collector.run, "cron", hour=4, minute=10, args=["cleanup"], id="cleanup"
+    )
     scheduler.start()
     collector.bind_scheduler(scheduler)
     log.info("scheduler started, deals every %s minutes", deals_minutes)
@@ -177,6 +183,7 @@ app.include_router(rss.admin)
 app.include_router(stats.router)
 app.include_router(admin.router)
 app.include_router(admin_deals.router)
+app.include_router(admin_orders.router)
 
 
 @app.post("/api/track")

@@ -142,6 +142,33 @@ class DealClick(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=tz_now)
 
 
+class DealOrder(Base):
+    """推广订单（多多进宝等），用于后台佣金报表；不保存买家隐私字段。"""
+
+    __tablename__ = "deal_order"
+    __table_args__ = (
+        UniqueConstraint("platform", "order_id", name="uq_deal_order_platform_id"),
+        Index("ix_deal_order_pay_time", "pay_time"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    platform: Mapped[str] = mapped_column(String(16), default="pdd", index=True)
+    order_id: Mapped[str] = mapped_column(String(64), index=True)
+    pid: Mapped[str] = mapped_column(String(64), default="")
+    goods_id: Mapped[str] = mapped_column(String(64), default="")
+    goods_name: Mapped[str] = mapped_column(String(512), default="")
+    goods_thumb: Mapped[str] = mapped_column(String(512), default="")
+    amount: Mapped[float] = mapped_column(Float, default=0)
+    commission: Mapped[float] = mapped_column(Float, default=0)
+    status: Mapped[int] = mapped_column(Integer, default=0)
+    status_text: Mapped[str] = mapped_column(String(32), default="")
+    order_time: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    pay_time: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    settle_time: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    update_time: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    synced_at: Mapped[datetime] = mapped_column(DateTime, default=tz_now)
+
+
 class PricePoint(Base):
     """行情历史（黄金/原油），按 symbol 存日线。"""
 

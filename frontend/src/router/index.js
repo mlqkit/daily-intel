@@ -57,6 +57,12 @@ const routes = [
         meta: { title: '点击统计', admin: true },
       },
       {
+        path: 'deal-orders',
+        name: 'admin-deal-orders',
+        component: () => import('../views/admin/OrdersView.vue'),
+        meta: { title: '推广订单', admin: true },
+      },
+      {
         path: 'rss',
         name: 'admin-rss',
         component: () => import('../views/admin/RssView.vue'),

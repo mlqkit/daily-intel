@@ -94,6 +94,10 @@ export const adminApi = {
   saveDealConfig: (payload) => http.put('/admin/deal-config', payload),
   dealClickStats: (days = 14) => http.get('/admin/deal-clicks/stats', { params: { days } }),
 
+  dealOrders: (params) => http.get('/admin/deal-orders', { params }),
+  dealOrderStats: (days = 30) => http.get('/admin/deal-orders/stats', { params: { days } }),
+  syncDealOrders: (days) => http.post('/admin/deal-orders/sync', null, { params: { days }, timeout: 180000 }),
+
   collect: (task) => http.post('/admin/collect', null, { params: { task } }),
 }
 

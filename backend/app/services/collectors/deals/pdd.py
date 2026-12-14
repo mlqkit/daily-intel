@@ -51,6 +51,11 @@ def _post(payload: dict, cfg: dict) -> dict:
         return resp.json()
 
 
+def call_api(cfg: dict, payload: dict) -> dict:
+    """供订单同步等模块复用带签名的网关调用。"""
+    return _post(payload, cfg)
+
+
 def _error_text(payload: dict) -> str:
     error = payload.get("error_response") or {}
     code = error.get("error_code") or error.get("sub_code") or ""

@@ -14,7 +14,7 @@ http.interceptors.response.use(
 export const api = {
   flashes: (params) => http.get('/flash', { params }),
   deals: (params) => http.get('/deals', { params }),
-  dealFacets: () => http.get('/deals/facets'),
+  dealFacets: (params) => http.get('/deals/facets', { params }),
   quotes: () => http.get('/market/quotes'),
   kline: (symbol, limit = 120) => http.get(`/market/kline/${symbol}`, { params: { limit } }),
   goldCn: () => http.get('/market/gold-cn'),

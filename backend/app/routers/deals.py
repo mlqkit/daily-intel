@@ -58,7 +58,11 @@ def list_deals(
 
 
 @router.get("/facets")
-def deal_facets(db: Session = Depends(get_db)):
+def deal_facets(kind: str | None = None, db: Session = Depends(get_db)):
+    conds = _visible_conditions()
+    if kind:
+        conds = (*conds, Deal.kind == kind)
+
     kinds = (
         db.query(Deal.kind, func.count(Deal.id))
         .filter(Deal.kind != "", *_visible_conditions())
@@ -67,14 +71,14 @@ def deal_facets(db: Session = Depends(get_db)):
     )
     sources = (
         db.query(Deal.source, func.count(Deal.id))
-        .filter(Deal.source != "", *_visible_conditions())
+        .filter(Deal.source != "", *conds)
         .group_by(Deal.source)
         .order_by(func.count(Deal.id).desc())
         .all()
     )
     cats = (
         db.query(Deal.category, func.count(Deal.id))
-        .filter(Deal.category != "", *_visible_conditions())
+        .filter(Deal.category != "", *conds)
         .group_by(Deal.category)
         .order_by(func.count(Deal.id).desc())
         .limit(30)
@@ -82,7 +86,7 @@ def deal_facets(db: Session = Depends(get_db)):
     )
     malls = (
         db.query(Deal.mall, func.count(Deal.id))
-        .filter(Deal.mall != "", *_visible_conditions())
+        .filter(Deal.mall != "", *conds)
         .group_by(Deal.mall)
         .order_by(func.count(Deal.id).desc())
         .limit(20)
@@ -92,7 +96,7 @@ def deal_facets(db: Session = Depends(get_db)):
         db.query(DealTag.name, func.count(deal_tag_link.c.deal_id))
         .join(deal_tag_link, deal_tag_link.c.tag_id == DealTag.id)
         .join(Deal, Deal.id == deal_tag_link.c.deal_id)
-        .filter(*_visible_conditions())
+        .filter(*conds)
         .group_by(DealTag.name)
         .order_by(func.count(deal_tag_link.c.deal_id).desc())
         .limit(30)

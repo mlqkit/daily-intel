@@ -46,6 +46,24 @@ class DealOut(ORM):
     tags: list[DealTagOut] = []
 
 
+class DealOrderOut(ORM):
+    id: int
+    platform: str
+    order_id: str
+    pid: str = ""
+    goods_id: str = ""
+    goods_name: str = ""
+    goods_thumb: str = ""
+    amount: float = 0
+    commission: float = 0
+    status: int = 0
+    status_text: str = ""
+    order_time: datetime | None = None
+    pay_time: datetime | None = None
+    settle_time: datetime | None = None
+    update_time: datetime | None = None
+
+
 class DealCreate(BaseModel):
     kind: str = Field(default="freebie", max_length=16)
     title: str = Field(min_length=1, max_length=512)

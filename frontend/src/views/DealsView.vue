@@ -46,7 +46,7 @@ async function load(reset = false) {
 
 async function loadFacets() {
   try {
-    const res = await api.dealFacets()
+    const res = await api.dealFacets({ kind: activeKind.value || undefined })
     facets.kinds = res.kinds || []
     facets.sources = res.sources || []
     facets.categories = res.categories || []
@@ -59,6 +59,10 @@ async function loadFacets() {
 
 function pickKind(key) {
   activeKind.value = key
+  activeCat.value = ''
+  activeMall.value = ''
+  activeTag.value = ''
+  loadFacets()
   load(true)
 }
 function pickCat(name) {
@@ -134,6 +138,21 @@ onMounted(() => {
     </div>
 
     <div class="filters" role="group" aria-label="筛选">
+      <div v-if="facets.malls.length" class="filter-row">
+        <span class="filter-label">平台</span>
+        <div class="chips">
+          <button
+            v-for="m in facets.malls.slice(0, 8)"
+            :key="m.name"
+            type="button"
+            class="chip"
+            :class="{ on: activeMall === m.name }"
+            @click="pickMall(m.name)"
+          >
+            {{ m.name }}
+          </button>
+        </div>
+      </div>
       <div v-if="facets.categories.length" class="filter-row">
         <span class="filter-label">分类</span>
         <div class="chips">
@@ -162,21 +181,6 @@ onMounted(() => {
             @click="pickTag(t.name)"
           >
             #{{ t.name }}
-          </button>
-        </div>
-      </div>
-      <div v-if="facets.malls.length" class="filter-row">
-        <span class="filter-label">平台</span>
-        <div class="chips">
-          <button
-            v-for="m in facets.malls.slice(0, 8)"
-            :key="m.name"
-            type="button"
-            class="chip"
-            :class="{ on: activeMall === m.name }"
-            @click="pickMall(m.name)"
-          >
-            {{ m.name }}
           </button>
         </div>
       </div>
