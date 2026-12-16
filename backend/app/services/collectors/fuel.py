@@ -1,13 +1,18 @@
-"""汽油价格网：全国分省 92/95/98 号汽油及 0 号柴油最高零售价。"""
+"""分省成品油最高零售价：今日油价网为主，汽油价格网兜底。"""
 
+import logging
 import re
 
 from bs4 import BeautifulSoup
 
 from ..http_client import get_text
+from ...utils.fuel_note import is_note_fresh
 
-BASE = "http://www.qiyoujiage.com/"
-REFERER = "http://www.qiyoujiage.com/"
+log = logging.getLogger("collector.fuel")
+
+XZSO_BASE = "http://www.xzso.cn/"
+QIYOUJIAGE_BASE = "http://www.qiyoujiage.com/"
+REFERER = QIYOUJIAGE_BASE
 
 # 页面里的短名 -> 标准省名（用于和 IP 归属地匹配）
 ALIASES = {
@@ -29,8 +34,100 @@ def _float(v: str) -> float | None:
         return None
 
 
-def fetch_fuel() -> tuple[list[dict], str]:
-    html = get_text(BASE, referer=REFERER, encoding="utf-8")
+def _xzso_note(soup: BeautifulSoup) -> str:
+    """从页面提取「下次调整日期」与「涨/跌幅」，拼成新的调价提示。"""
+    for tag in soup(["script", "style", "noscript"]):
+        tag.decompose()
+    text = " ".join(soup.get_text(" ").split())
+    m = re.search(
+        r"下次调整日期[：:]\s*(\d{4})年(\d{1,2})月(\d{1,2})日24时", text
+    )
+    if not m:
+        # 文字被脚本或特殊排版打散时，退回到通用日期匹配
+        m = re.search(r"下次调整日期[：:].{0,20}?(\d{1,2})月(\d{1,2})日24时", text)
+        if not m:
+            return ""
+        md = f"{int(m.group(1))}月{int(m.group(2))}日"
+    else:
+        md = f"{int(m.group(2))}月{int(m.group(3))}日"
+
+    fm = re.search(r"涨\s*/\s*跌幅[：:]\s*([^，。,\s]+)", text)
+    forecast = fm.group(1) if fm else ""
+    if forecast and forecast != "待定":
+        return f"下次油价{md}24时调整，目前预计{forecast}，请及时关注"
+    return f"下次油价{md}24时调整，目前预计调整幅度待定"
+
+
+def _col(headers: list[str], *keys: str) -> int | None:
+    for i, h in enumerate(headers):
+        if any(k in h for k in keys):
+            return i
+    return None
+
+
+def _parse_xzso(html: str) -> tuple[list[dict], str]:
+    soup = BeautifulSoup(html, "lxml")
+    adjust_note = _xzso_note(soup)
+
+    table = None
+    headers: list[str] = []
+    for tb in soup.find_all("table"):
+        rows = tb.find_all("tr")
+        if not rows:
+            continue
+        head = [c.get_text(" ", strip=True) for c in rows[0].find_all(["th", "td"])]
+        if any("省份" in h or "地区" in h for h in head) and any("92" in h for h in head):
+            table = tb
+            headers = head
+            break
+    if table is None:
+        return [], adjust_note
+
+    c_prov = _col(headers, "省份", "地区")
+    c92 = _col(headers, "92")
+    c95 = _col(headers, "95")
+    c98 = _col(headers, "98")
+    c0 = _col(headers, "0号", "柴油")
+    if None in (c_prov, c92, c95, c98, c0):
+        c_prov, c92, c95, c98, c0 = 0, 1, 2, 3, 4
+
+    out: list[dict] = []
+    for tr in table.find_all("tr")[1:]:
+        cells = [c.get_text(" ", strip=True) for c in tr.find_all(["td", "th"])]
+        if len(cells) <= max(c_prov, c92, c95, c98, c0):
+            continue
+        raw_name = cells[c_prov]
+        province = ALIASES.get(raw_name, raw_name)
+        if province not in ALIASES:
+            continue
+        p92, p95, p98, p0 = (
+            _float(cells[c92]),
+            _float(cells[c95]),
+            _float(cells[c98]),
+            _float(cells[c0]),
+        )
+        if p92 is None and p95 is None:
+            continue
+        out.append(
+            {
+                "province": province,
+                "p92": p92,
+                "p95": p95,
+                "p98": p98,
+                "p0": p0,
+                "adjust_note": adjust_note[:250],
+                "source": "xzso",
+            }
+        )
+    return out, adjust_note
+
+
+def _fetch_xzso() -> tuple[list[dict], str]:
+    html = get_text(XZSO_BASE, referer=XZSO_BASE, encoding="utf-8")
+    return _parse_xzso(html)
+
+
+def _parse_qiyoujiage(html: str) -> tuple[list[dict], str]:
     soup = BeautifulSoup(html, "lxml")
 
     adjust_note = ""
@@ -72,3 +169,30 @@ def fetch_fuel() -> tuple[list[dict], str]:
                 )
                 buffer = []
     return out, adjust_note
+
+
+def _fetch_qiyoujiage() -> tuple[list[dict], str]:
+    html = get_text(QIYOUJIAGE_BASE, referer=REFERER, encoding="utf-8")
+    return _parse_qiyoujiage(html)
+
+
+def fetch_fuel() -> tuple[list[dict], str]:
+    for provider in (_fetch_xzso, _fetch_qiyoujiage):
+        try:
+            items, note = provider()
+        except Exception:
+            log.warning("fuel source %s failed", provider.__name__, exc_info=True)
+            continue
+        if len(items) < 30:
+            log.warning(
+                "fuel source %s returned only %s rows", provider.__name__, len(items)
+            )
+            continue
+        # 提示里的调价日期已过（上游停更）时不再展示，避免误导
+        if note and not is_note_fresh(note):
+            log.warning("drop stale fuel note from %s: %s", provider.__name__, note)
+            note = ""
+            for item in items:
+                item["adjust_note"] = ""
+        return items, note
+    return [], ""

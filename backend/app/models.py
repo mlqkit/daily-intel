@@ -218,7 +218,7 @@ class FuelPrice(Base):
     p98: Mapped[float | None] = mapped_column(Float, nullable=True)
     p0: Mapped[float | None] = mapped_column(Float, nullable=True)
     adjust_note: Mapped[str] = mapped_column(String(255), default="")
-    source: Mapped[str] = mapped_column(String(32), default="qiyoujiage")
+    source: Mapped[str] = mapped_column(String(32), default="xzso")
     updated_at: Mapped[datetime] = mapped_column(
         DateTime, default=tz_now, onupdate=tz_now
     )

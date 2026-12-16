@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue'
 import { api } from '../api'
-import { money } from '../utils/format'
+import { dateTime, money } from '../utils/format'
 import StateBlock from '../components/StateBlock.vue'
 
 const local = reactive({ loading: true, error: '', data: null })
@@ -26,6 +26,22 @@ const rows = computed(() => {
     return bv - av
   })
   return list
+})
+
+const SOURCE_LABELS = { xzso: '今日油价网', qiyoujiage: '汽油价格网' }
+
+const sourceLabel = computed(
+  () => SOURCE_LABELS[local.data?.prices?.source] || '公开油价数据'
+)
+
+const latestUpdated = computed(() => {
+  const times = all.items
+    .map((r) => r.updated_at)
+    .filter(Boolean)
+    .map((v) => new Date(String(v).replace(' ', 'T')).getTime())
+    .filter((v) => !Number.isNaN(v))
+  if (!times.length) return ''
+  return dateTime(new Date(Math.max(...times)))
 })
 
 const localGrade = computed(() => {
@@ -107,7 +123,10 @@ onMounted(() => {
             </h2>
             <p class="source">
               {{ local.data.detected ? '根据你的 IP 自动定位' : '未能识别地区，显示默认省份' }}
-              · 数据源 汽油价格网
+              · 数据源 {{ sourceLabel }}
+              <template v-if="local.data.prices.updated_at">
+                · 数据更新于 {{ dateTime(local.data.prices.updated_at) }}
+              </template>
             </p>
           </div>
 
@@ -146,7 +165,9 @@ onMounted(() => {
     <section class="table-section" aria-labelledby="all-title">
       <div class="section-head">
         <h2 id="all-title">全国 31 省油价对照</h2>
-        <span class="sub">单位：元/升</span>
+        <span class="sub">
+          单位：元/升<template v-if="latestUpdated"> · 数据更新于 {{ latestUpdated }}</template>
+        </span>
         <form class="filter" role="search" @submit.prevent>
           <input v-model="keyword" type="search" placeholder="筛选省份" aria-label="筛选省份" />
         </form>

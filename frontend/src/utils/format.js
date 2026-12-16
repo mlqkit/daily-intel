@@ -6,6 +6,14 @@ export function money(v, digits = 2) {
   })
 }
 
+export function dateTime(input) {
+  if (!input) return ''
+  const t = new Date(String(input).replace(' ', 'T'))
+  if (Number.isNaN(t.getTime())) return ''
+  const p = (n) => String(n).padStart(2, '0')
+  return `${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())} ${p(t.getHours())}:${p(t.getMinutes())}`
+}
+
 export function timeAgo(input) {
   if (!input) return ''
   const t = new Date(String(input).replace(' ', 'T'))

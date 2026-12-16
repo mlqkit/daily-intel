@@ -3,7 +3,7 @@ const year = new Date().getFullYear()
 const sources = [
   '快讯：新浪财经 7×24',
   '行情：新浪财经',
-  '油价：汽油价格网',
+  '油价：今日油价网',
   '优惠：值得海淘',
 ]
 </script>

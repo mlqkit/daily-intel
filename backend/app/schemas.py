@@ -1,6 +1,8 @@
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, Field, field_serializer
+from pydantic import BaseModel, ConfigDict, Field, field_serializer, model_validator
+
+from .utils.fuel_note import is_note_fresh
 
 
 class ORM(BaseModel):
@@ -222,6 +224,13 @@ class FuelOut(ORM):
     adjust_note: str
     source: str
     updated_at: datetime
+
+    @model_validator(mode="after")
+    def _drop_stale_note(self):
+        """调价日期已过的提示不再返回，避免展示过期信息。"""
+        if self.adjust_note and not is_note_fresh(self.adjust_note):
+            self.adjust_note = ""
+        return self
 
 
 class FuelLocalOut(BaseModel):

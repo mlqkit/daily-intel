@@ -183,7 +183,7 @@ async function buildHome() {
     )
   }
 
-  return { html: parts.join(''), sources: '新浪财经（快讯/行情）、汽油价格网、值得海淘' }
+  return { html: parts.join(''), sources: '新浪财经（快讯/行情）、今日油价网、值得海淘' }
 }
 
 async function buildFlash() {
@@ -284,7 +284,7 @@ async function buildFuel() {
       )
     )
   }
-  return { html: parts.join(''), sources: '汽油价格网' }
+  return { html: parts.join(''), sources: '今日油价网' }
 }
 
 const BUILDERS = {
