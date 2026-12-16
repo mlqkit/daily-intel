@@ -53,8 +53,9 @@ onUnmounted(() => clearInterval(timer))
 
 <style scoped>
 .ticker {
-  background: var(--ink);
-  color: var(--on-ink);
+  background: linear-gradient(90deg, var(--flash-tint), var(--paper-2) 72%);
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-2);
   font-size: var(--text-sm);
   overflow: hidden;
 }
@@ -63,14 +64,30 @@ onUnmounted(() => clearInterval(timer))
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  height: 38px;
+  height: 40px;
 }
 
 .label {
-  font-family: var(--font-display);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px var(--space-2);
+  border-radius: 999px;
+  background: var(--flash);
+  font-family: var(--font-body);
   font-size: var(--text-xs);
-  letter-spacing: 0.3em;
-  color: var(--on-ink-muted);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--paper-2);
+  flex: none;
+}
+
+.label::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--paper-2);
   flex: none;
 }
 
@@ -105,11 +122,11 @@ onUnmounted(() => clearInterval(timer))
 }
 
 .name {
-  color: var(--on-ink-strong);
+  color: var(--ink-2);
 }
 
 .price {
-  color: var(--on-ink-strong);
+  color: var(--ink);
   font-size: var(--text-base);
 }
 
@@ -118,20 +135,20 @@ onUnmounted(() => clearInterval(timer))
 }
 
 .pct.up {
-  color: var(--on-ink-up);
+  color: var(--up);
 }
 
 .pct.down {
-  color: var(--on-ink-down);
+  color: var(--down);
 }
 
 .unit {
-  color: var(--on-ink-muted);
+  color: var(--ink-3);
   font-size: var(--text-xs);
 }
 
 .placeholder {
-  color: var(--on-ink-muted);
+  color: var(--ink-3);
   font-size: var(--text-xs);
   letter-spacing: 0.06em;
 }

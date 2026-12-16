@@ -4,7 +4,6 @@ const sources = [
   '快讯：新浪财经 7×24',
   '行情：新浪财经',
   '油价：今日油价网',
-  '优惠：值得海淘',
 ]
 </script>
 
@@ -27,11 +26,23 @@ const sources = [
 
 <style scoped>
 .foot {
+  position: relative;
   margin-top: var(--space-8);
-  background: var(--ink);
-  color: var(--on-ink-muted);
+  background: var(--paper-2);
+  border-top: 1px solid var(--line);
+  color: var(--ink-3);
   padding: var(--space-6) 0 var(--space-5);
   font-size: var(--text-sm);
+}
+
+.foot::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--ribbon);
 }
 
 .foot-inner {
@@ -47,7 +58,7 @@ const sources = [
 
 .mark {
   font-family: var(--font-display);
-  color: var(--paper-2);
+  color: var(--ink);
   font-size: var(--text-lg);
   letter-spacing: 0.2em;
   display: inline-block;
@@ -71,8 +82,8 @@ const sources = [
 .copy {
   margin-top: var(--space-5);
   padding-top: var(--space-3);
-  border-top: 1px solid var(--on-ink-line);
-  color: var(--on-ink-muted);
+  border-top: 1px solid var(--line);
+  color: var(--ink-4);
   font-size: var(--text-xs);
   letter-spacing: 0.06em;
   display: flex;

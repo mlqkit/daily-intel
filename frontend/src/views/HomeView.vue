@@ -77,8 +77,9 @@ onMounted(() => {
     <!-- 头条：今日黄金 -->
     <section class="lead" aria-labelledby="lead-title">
       <div class="lead-meta">
-        <span class="kicker">今日黄金</span>
-        <span class="asof">伦敦金 · 美元/盎司</span>
+        <span class="kicker" id="lead-title">今日黄金</span>
+        <span class="asof">伦敦金现货 · 美元/盎司</span>
+        <span v-if="goldQuote?.quote_time" class="asof-time">行情时间 {{ goldQuote.quote_time }}</span>
       </div>
 
       <div class="lead-body">
@@ -93,14 +94,24 @@ onMounted(() => {
           </div>
           <p v-else class="big-num placeholder">—</p>
 
-          <p class="lead-note">
-            伦敦金现报
-            <b v-if="goldQuote">{{ money(goldQuote.price) }}</b> 美元/盎司，日内振幅
-            <b v-if="goldQuote">{{ money(goldQuote.high - goldQuote.low) }}</b> 美元。国内沪金主力
-            <b v-if="goldCny">{{ money(goldCny.price) }}</b> 元/克<template v-if="goldCn?.jewelry_avg"
-              >，品牌首饰金均价 <b>{{ money(goldCn.jewelry_avg) }}</b> 元/克</template
-            >。
-          </p>
+          <dl v-if="goldQuote" class="lead-stats">
+            <div class="ls">
+              <dt>日内最高</dt>
+              <dd class="num">{{ money(goldQuote.high) }}</dd>
+            </div>
+            <div class="ls">
+              <dt>日内最低</dt>
+              <dd class="num">{{ money(goldQuote.low) }}</dd>
+            </div>
+            <div class="ls">
+              <dt>昨收</dt>
+              <dd class="num">{{ money(goldQuote.prev_close) }}</dd>
+            </div>
+            <div class="ls">
+              <dt>日内振幅</dt>
+              <dd class="num">{{ money(goldQuote.high - goldQuote.low) }}</dd>
+            </div>
+          </dl>
 
           <div class="lead-actions">
             <RouterLink to="/gold" class="btn-primary">看黄金走势</RouterLink>
@@ -108,33 +119,40 @@ onMounted(() => {
           </div>
         </div>
 
-        <aside class="lead-side" aria-label="原油行情">
-          <div class="oil-row">
-            <span class="oil-name">布伦特原油</span>
-            <span class="num oil-price">{{ oilQuote ? money(oilQuote.price) : '—' }}</span>
-            <PriceDelta
-              v-if="oilQuote"
-              :value="oilQuote.change"
-              :pct="oilQuote.change_pct"
-              size="sm"
-            />
+        <aside class="lead-side" aria-label="今日速览">
+          <h2 class="glance-title">今日速览</h2>
+          <div class="glance">
+            <div class="glance-item">
+              <span class="glance-name">沪金主力</span>
+              <span class="num glance-value">{{ goldCny ? money(goldCny.price) : '—' }}</span>
+              <span class="glance-unit">元/克</span>
+              <PriceDelta v-if="goldCny" :value="goldCny.change" :pct="goldCny.change_pct" size="sm" />
+            </div>
+            <div class="glance-item">
+              <span class="glance-name">品牌首饰金均价</span>
+              <span class="num glance-value">{{ goldCn?.jewelry_avg ? money(goldCn.jewelry_avg) : '—' }}</span>
+              <span class="glance-unit">元/克</span>
+              <span v-if="goldCn?.jewelry?.length" class="glance-sub">{{ goldCn.jewelry.length }} 家品牌</span>
+            </div>
+            <div class="glance-item">
+              <span class="glance-name">布伦特原油</span>
+              <span class="num glance-value">{{ oilQuote ? money(oilQuote.price) : '—' }}</span>
+              <span class="glance-unit">美元/桶</span>
+              <PriceDelta v-if="oilQuote" :value="oilQuote.change" :pct="oilQuote.change_pct" size="sm" />
+            </div>
+            <div class="glance-item">
+              <span class="glance-name">纽约原油</span>
+              <span class="num glance-value">{{ usdOil ? money(usdOil.price) : '—' }}</span>
+              <span class="glance-unit">美元/桶</span>
+              <PriceDelta v-if="usdOil" :value="usdOil.change" :pct="usdOil.change_pct" size="sm" />
+            </div>
           </div>
-          <div class="oil-row">
-            <span class="oil-name">纽约原油</span>
-            <span class="num oil-price">{{ usdOil ? money(usdOil.price) : '—' }}</span>
-            <PriceDelta
-              v-if="usdOil"
-              :value="usdOil.change"
-              :pct="usdOil.change_pct"
-              size="sm"
-            />
-          </div>
-          <div class="oil-note">单位：美元/桶 · 数据来自新浪财经</div>
+          <p class="glance-note">数据来自新浪财经 · 每 3 分钟刷新</p>
         </aside>
       </div>
     </section>
 
-    <!-- 三栏版面 -->
+    <!-- 版面：快讯主栏 + 侧栏（羊毛 / 油价） -->
     <div class="board">
       <!-- 快讯 -->
       <section class="col flash-col" aria-labelledby="flash-title">
@@ -175,105 +193,107 @@ onMounted(() => {
         </StateBlock>
       </section>
 
-      <!-- 羊毛 -->
-      <section class="col deal-col" aria-labelledby="deal-title">
-        <div class="section-head">
-          <h2 id="deal-title">羊毛福利</h2>
-          <span class="sub">实时好价</span>
-          <RouterLink to="/deals" class="more">全部</RouterLink>
-        </div>
-
-        <StateBlock
-          :loading="deals.loading"
-          :error="deals.error"
-          :empty="!deals.items.length"
-          empty-text="优惠正在采集"
-          :rows="6"
-          @retry="loadDeals"
-        >
-          <ul class="deal-list">
-            <li v-for="item in deals.items" :key="item.id" class="deal">
-              <a :href="item.url" target="_blank" rel="noopener noreferrer" class="deal-link" @click="reportDealClick(item.id)">
-                <span class="deal-thumb">
-                  <img
-                    v-if="item.image"
-                    :src="item.image"
-                    :alt="item.title"
-                    loading="lazy"
-                    referrerpolicy="no-referrer"
-                  />
-                  <span v-else class="thumb-fallback">惠</span>
-                </span>
-                <span class="deal-body">
-                  <span class="deal-title">{{ item.title }}</span>
-                  <span class="deal-meta">
-                    <span v-if="item.price !== null" class="num deal-price">¥{{ money(item.price) }}</span>
-                    <span class="deal-mall">{{ item.mall }}</span>
-                    <span class="deal-time">{{ timeAgo(item.published_at) }}</span>
-                  </span>
-                </span>
-              </a>
-            </li>
-          </ul>
-        </StateBlock>
-      </section>
-
-      <!-- 油价 -->
-      <section class="col fuel-col" aria-labelledby="fuel-title">
-        <div class="section-head">
-          <h2 id="fuel-title">今日油价</h2>
-          <span class="sub">{{ fuel.data?.province || '本地' }}</span>
-          <RouterLink to="/fuel" class="more">全国</RouterLink>
-        </div>
-
-        <StateBlock
-          :loading="fuel.loading"
-          :error="fuel.error"
-          :empty="!fuel.data?.prices"
-          empty-text="油价正在采集"
-          :rows="4"
-          @retry="loadFuel"
-        >
-          <div v-if="fuel.data" class="fuel-card">
-            <p class="loc">
-              <span class="pin" aria-hidden="true"></span>
-              {{ fuel.data.province }}
-              <span v-if="fuel.data.city" class="city">· {{ fuel.data.city }}</span>
-              <span class="auto">{{ fuel.data.detected ? '按 IP 定位' : '默认地区' }}</span>
-            </p>
-
-            <div class="fuel-grid">
-              <div class="fuel-cell">
-                <span class="grade">92#</span>
-                <span class="num fuel-price">{{ money(fuel.data.prices.p92) }}</span>
-              </div>
-              <div class="fuel-cell">
-                <span class="grade">95#</span>
-                <span class="num fuel-price">{{ money(fuel.data.prices.p95) }}</span>
-              </div>
-              <div class="fuel-cell">
-                <span class="grade">98#</span>
-                <span class="num fuel-price">{{ money(fuel.data.prices.p98) }}</span>
-              </div>
-              <div class="fuel-cell">
-                <span class="grade">0#柴油</span>
-                <span class="num fuel-price">{{ money(fuel.data.prices.p0) }}</span>
-              </div>
-            </div>
-
-            <p v-if="fuel.data.prices.adjust_note" class="adjust">
-              {{ fuel.data.prices.adjust_note }}
-            </p>
-
-            <div class="avg">
-              <span class="avg-label">全国均价</span>
-              <span class="num">92# {{ money(fuel.data.national_avg.p92) }}</span>
-              <span class="num">95# {{ money(fuel.data.national_avg.p95) }}</span>
-              <span class="num">0# {{ money(fuel.data.national_avg.p0) }}</span>
-            </div>
+      <div class="side">
+        <!-- 羊毛 -->
+        <section class="col deal-col" aria-labelledby="deal-title">
+          <div class="section-head">
+            <h2 id="deal-title">羊毛福利</h2>
+            <span class="sub">实时好价</span>
+            <RouterLink to="/deals" class="more">全部</RouterLink>
           </div>
-        </StateBlock>
-      </section>
+
+          <StateBlock
+            :loading="deals.loading"
+            :error="deals.error"
+            :empty="!deals.items.length"
+            empty-text="优惠正在采集"
+            :rows="6"
+            @retry="loadDeals"
+          >
+            <ul class="deal-list">
+              <li v-for="item in deals.items" :key="item.id" class="deal">
+                <a :href="item.url" target="_blank" rel="noopener noreferrer" class="deal-link" @click="reportDealClick(item.id)">
+                  <span class="deal-thumb">
+                    <img
+                      v-if="item.image"
+                      :src="item.image"
+                      :alt="item.title"
+                      loading="lazy"
+                      referrerpolicy="no-referrer"
+                    />
+                    <span v-else class="thumb-fallback">惠</span>
+                  </span>
+                  <span class="deal-body">
+                    <span class="deal-title">{{ item.title }}</span>
+                    <span class="deal-meta">
+                      <span v-if="item.price !== null" class="num deal-price">¥{{ money(item.price) }}</span>
+                      <span class="deal-mall">{{ item.mall }}</span>
+                      <span class="deal-time">{{ timeAgo(item.published_at) }}</span>
+                    </span>
+                  </span>
+                </a>
+              </li>
+            </ul>
+          </StateBlock>
+        </section>
+
+        <!-- 油价 -->
+        <section class="col fuel-col" aria-labelledby="fuel-title">
+          <div class="section-head">
+            <h2 id="fuel-title">今日油价</h2>
+            <span class="sub">{{ fuel.data?.province || '本地' }}</span>
+            <RouterLink to="/fuel" class="more">全国</RouterLink>
+          </div>
+
+          <StateBlock
+            :loading="fuel.loading"
+            :error="fuel.error"
+            :empty="!fuel.data?.prices"
+            empty-text="油价正在采集"
+            :rows="4"
+            @retry="loadFuel"
+          >
+            <div v-if="fuel.data" class="fuel-card">
+              <p class="loc">
+                <span class="pin" aria-hidden="true"></span>
+                {{ fuel.data.province }}
+                <span v-if="fuel.data.city" class="city">· {{ fuel.data.city }}</span>
+                <span class="auto">{{ fuel.data.detected ? '按 IP 定位' : '默认地区' }}</span>
+              </p>
+
+              <div class="fuel-grid">
+                <div class="fuel-cell">
+                  <span class="grade">92#</span>
+                  <span class="num fuel-price">{{ money(fuel.data.prices.p92) }}</span>
+                </div>
+                <div class="fuel-cell">
+                  <span class="grade">95#</span>
+                  <span class="num fuel-price">{{ money(fuel.data.prices.p95) }}</span>
+                </div>
+                <div class="fuel-cell">
+                  <span class="grade">98#</span>
+                  <span class="num fuel-price">{{ money(fuel.data.prices.p98) }}</span>
+                </div>
+                <div class="fuel-cell">
+                  <span class="grade">0#柴油</span>
+                  <span class="num fuel-price">{{ money(fuel.data.prices.p0) }}</span>
+                </div>
+              </div>
+
+              <p v-if="fuel.data.prices.adjust_note" class="adjust">
+                {{ fuel.data.prices.adjust_note }}
+              </p>
+
+              <div class="avg">
+                <span class="avg-label">全国均价</span>
+                <span class="num">92# {{ money(fuel.data.national_avg.p92) }}</span>
+                <span class="num">95# {{ money(fuel.data.national_avg.p95) }}</span>
+                <span class="num">0# {{ money(fuel.data.national_avg.p0) }}</span>
+              </div>
+            </div>
+          </StateBlock>
+        </section>
+      </div>
     </div>
   </div>
 </template>
@@ -283,9 +303,9 @@ onMounted(() => {
   padding-top: var(--space-6);
 }
 
-/* ---------- 头条 ---------- */
+/* ---------- 头条：今日黄金 ---------- */
 .lead {
-  border-top: 3px solid var(--ink);
+  border-top: 3px solid var(--gold);
   padding-top: var(--space-4);
   margin-bottom: var(--gap);
 }
@@ -300,7 +320,7 @@ onMounted(() => {
 .kicker {
   font-family: var(--font-display);
   font-size: var(--text-sm);
-  letter-spacing: 0.32em;
+  letter-spacing: 0.24em;
   color: var(--gold);
 }
 
@@ -310,10 +330,17 @@ onMounted(() => {
   letter-spacing: 0.06em;
 }
 
+.asof-time {
+  margin-left: auto;
+  font-family: var(--font-num);
+  font-size: var(--text-xs);
+  color: var(--ink-4);
+}
+
 .lead-body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  gap: var(--gap);
+  grid-template-columns: minmax(0, 1fr) 400px;
+  gap: var(--space-6);
   align-items: start;
 }
 
@@ -326,27 +353,41 @@ onMounted(() => {
 
 .big-num {
   font-family: var(--font-display);
-  font-size: clamp(46px, 8vw, 82px);
+  font-size: clamp(46px, 8vw, 84px);
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.02em;
-  color: var(--ink);
+  color: var(--gold);
 }
 
 .placeholder {
   color: var(--line);
 }
 
-.lead-note {
-  margin: var(--space-3) 0 0;
-  max-width: 46ch;
-  font-size: var(--text-md);
-  color: var(--ink-2);
-  line-height: 1.85;
+.lead-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  margin: var(--space-4) 0 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
 }
 
-.lead-note b {
-  font-family: var(--font-num);
+.ls {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ls dt {
+  font-size: var(--text-xs);
+  color: var(--ink-4);
+  letter-spacing: 0.04em;
+}
+
+.ls dd {
+  margin: 0;
+  font-size: var(--text-lg);
   font-weight: 600;
 }
 
@@ -368,12 +409,12 @@ onMounted(() => {
 }
 
 .btn-primary {
-  background: var(--ink);
+  background: var(--flash);
   color: var(--paper-2);
 }
 
 .btn-primary:hover {
-  background: var(--ink-2);
+  background: color-mix(in srgb, var(--flash) 88%, #000);
 }
 
 .btn-ghost {
@@ -385,54 +426,78 @@ onMounted(() => {
   border-color: var(--ink);
 }
 
+/* 今日速览：2×2 数据格 */
 .lead-side {
   border-left: 1px solid var(--line);
   padding-left: var(--space-6);
 }
 
-.oil-row {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  grid-template-areas:
-    'name price'
-    'delta delta';
-  align-items: baseline;
-  padding: var(--space-3) 0;
-  border-bottom: 1px solid var(--line-soft);
-}
-
-.oil-row:first-child {
-  padding-top: 0;
-}
-
-.oil-name {
-  grid-area: name;
-  font-size: var(--text-sm);
-  color: var(--ink-2);
-}
-
-.oil-price {
-  grid-area: price;
-  font-size: var(--text-xl);
+.glance-title {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-display);
+  font-size: var(--text-md);
   font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--ink-3);
 }
 
-.oil-row :deep(.delta) {
-  grid-area: delta;
-  margin-top: var(--space-1);
+.glance {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
 }
 
-.oil-note {
-  margin-top: var(--space-3);
+.glance-item {
+  background: var(--paper-2);
+  padding: var(--space-3) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.glance-name {
   font-size: var(--text-xs);
   color: var(--ink-4);
   letter-spacing: 0.03em;
 }
 
-/* ---------- 三栏 ---------- */
+.glance-value {
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.glance-unit {
+  font-size: var(--text-xs);
+  color: var(--ink-4);
+}
+
+.glance-sub {
+  font-size: var(--text-xs);
+  color: var(--ink-4);
+}
+
+.glance-note {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-xs);
+  color: var(--ink-4);
+  letter-spacing: 0.03em;
+}
+
+/* ---------- 版面：快讯主栏 + 侧栏（羊毛 / 油价） ---------- */
 .board {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 0.85fr);
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: var(--gap);
+  align-items: start;
+}
+
+.side {
+  display: grid;
   gap: var(--gap);
 }
 
@@ -442,14 +507,17 @@ onMounted(() => {
 
 .flash-col {
   border-top: 2px solid var(--flash);
+  --section: var(--flash);
 }
 
 .deal-col {
   border-top: 2px solid var(--deal);
+  --section: var(--deal);
 }
 
 .fuel-col {
   border-top: 2px solid var(--oil);
+  --section: var(--oil);
 }
 
 .col .section-head {
@@ -675,7 +743,7 @@ a.text:hover {
 .adjust {
   margin: var(--space-3) 0 0;
   padding: var(--space-2) var(--space-3);
-  background: var(--tint-info);
+  background: var(--oil-tint);
   border-left: 2px solid var(--oil);
   font-size: var(--text-sm);
   line-height: 1.6;
@@ -697,14 +765,14 @@ a.text:hover {
 
 /* ---------- 响应式 ---------- */
 @media (max-width: 1100px) {
+  .lead-body {
+    grid-template-columns: minmax(0, 1fr) 340px;
+  }
   .board {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: 1fr;
   }
-  .fuel-col {
-    grid-column: 1 / -1;
-  }
-  .fuel-grid {
-    grid-template-columns: repeat(4, 1fr);
+  .side {
+    grid-template-columns: 1fr 1fr;
   }
 }
 
@@ -718,27 +786,25 @@ a.text:hover {
     border-top: 1px solid var(--line);
     padding-left: 0;
     padding-top: var(--space-4);
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    column-gap: var(--space-5);
   }
-  .oil-note {
-    grid-column: 1 / -1;
-  }
-  .board {
+  .side {
     grid-template-columns: 1fr;
-  }
-  .fuel-col {
-    grid-column: auto;
   }
 }
 
 @media (max-width: 560px) {
-  .fuel-grid {
-    grid-template-columns: 1fr 1fr;
-  }
   .big-num {
     font-size: 52px;
+  }
+  .lead-meta {
+    flex-wrap: wrap;
+  }
+  .asof-time {
+    margin-left: 0;
+    width: 100%;
+  }
+  .lead-stats {
+    gap: var(--space-2) var(--space-4);
   }
   .feed-item {
     grid-template-columns: 54px minmax(0, 1fr);

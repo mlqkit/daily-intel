@@ -1,50 +1,60 @@
 :root {
-  /* ============ 墨色阶（更现代的中性色，去黄绿偏） ============ */
-  --ink: #0F141A;
-  --ink-2: #1F2937;
-  --ink-3: #475569;
-  --ink-4: #64748B;
+  /* ============ 墨色阶（松绿墨阶） ============ */
+  --ink: #11332B;
+  --ink-2: #1C463C;
+  --ink-3: #3E6659;
+  --ink-4: #4F7567;
 
-  /* ============ 纸色（更净、更白） ============ */
-  --paper: #FAFAF7;
+  /* ============ 底色（薄荷白） ============ */
+  --paper: #ECF7F1;
   --paper-2: #FFFFFF;
-  --line: #E2E8F0;
-  --line-soft: #F1F5F9;
+  --line: #CFE4DB;
+  --line-soft: #E5F1EB;
 
-  /* ============ 栏目专色（重新调，正文 4.5:1 可读） ============ */
-  --flash: #1D4ED8;    /* 现代蓝：情报快讯 */
-  --deal:  #BE123C;    /* 玫红：羊毛福利 */
-  --gold:  #B45309;    /* 亮琥珀：今日黄金 */
-  --oil:   #0F766E;    /* teal：各地油价 */
+  /* ============ 栏目专色（正文 4.5:1 可读） ============ */
+  --flash: #1F5FE0;    /* 钴蓝：情报快讯 */
+  --deal:  #C22C54;    /* 莓红：福利中心 */
+  --gold:  #9A5F05;    /* 金橙：今日黄金 */
+  --oil:   #0B7C6E;    /* 碧绿：各地油价 */
+
+  /* ============ 栏目淡彩（同色系浅底，用于提示条与占位） ============ */
+  --flash-tint: #E4EDFF;
+  --deal-tint:  #FDECF0;
+  --gold-tint:  #FDF3E0;
+  --oil-tint:   #E2F5F2;
+
+  /* ============ 福利中心条目类型：deal 网购优惠 / freebie 白嫖资源 ============ */
+  --freebie:      #0B7C6E;
+  --freebie-tint: #E2F5F2;
 
   /* ============ 行情涨跌（保留国内习惯：红涨绿跌） ============ */
-  --up:   #DC2626;
-  --down: #059669;
+  --up:   #C22A2A;
+  --down: #0A7A55;
 
-  /* ============ 深色面板（行情条、页脚）前景，全部 ≥4.5:1 ============ */
-  --on-ink:        #CBD5E1;
-  --on-ink-strong: #F8FAFC;
-  --on-ink-muted:  #94A3B8;
-  --on-ink-line:   #1F2937;
-  --on-ink-up:     #F87171;
-  --on-ink-down:   #34D399;
+  /* ============ 彩色底上的前景（白字），全部 ≥4.5:1 ============ */
+  --on-ink:        #CFE4DC;
+  --on-ink-strong: #F8FDFB;
+  --on-ink-muted:  #7E9A8F;
+  --on-ink-line:   #2A4C42;
+  --on-ink-up:     #FF8E8E;
+  --on-ink-down:   #4CD6B0;
 
   /* ============ 图表 ============ */
-  --chart-axis:    #E2E8F0;
-  --chart-grid:    #F1F5F9;
-  --chart-tip-bg:  #0F141A;
-  --chart-tip-fg:  #F8FAFC;
-  --chart-zoom-bg: #F8FAFC;
+  --chart-axis:    #CFE4DB;
+  --chart-grid:    #E5F1EB;
+  --chart-tip-bg:  #11332B;
+  --chart-tip-fg:  #F8FDFB;
+  --chart-zoom-bg: #E7F2ED;
 
   /* ============ 语义底色（提示条、状态标签） ============ */
-  --tint-info:  #EFF6FF;
-  --tint-warn:  #FFF7ED;
-  --tint-error: #FEF2F2;
-  --tint-ok:    #ECFDF5;
-  --tint-muted: #F8FAFC;
+  --tint-info:  #E4EDFF;
+  --tint-warn:  #FDF3E0;
+  --tint-error: #FDECEC;
+  --tint-ok:    #E2F5F2;
+  --tint-muted: #EAF1ED;
 
   /* ============ 字体 ============ */
-  --font-display: "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", "Source Han Serif SC", serif;
+  --font-display: "Songti SC", "STSong", "Noto Serif SC", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
   --font-body: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Hiragino Sans GB", system-ui, sans-serif;
   --font-num: "Bahnschrift", "DIN Alternate", "Roboto Mono", ui-monospace, "Consolas", monospace;
 
@@ -85,10 +95,19 @@
 
   /* ============ 焦点与阴影 ============ */
   --focus-ring: var(--flash);
-  --shadow-sm: 0 1px 2px rgba(15, 20, 26, 0.05);
-  --shadow-md: 0 4px 12px rgba(15, 20, 26, 0.08);
-  --shadow-lg: 0 12px 32px rgba(15, 20, 26, 0.12);
+  --shadow-sm: 0 1px 2px rgba(17, 51, 43, 0.05);
+  --shadow-md: 0 4px 12px rgba(17, 51, 43, 0.08);
+  --shadow-lg: 0 12px 32px rgba(17, 51, 43, 0.12);
 
   /* ============ 品牌（logo 是亮蓝科技风，主题向其靠拢） ============ */
-  --brand-bg: #1E293B;
+  --brand-bg: #1B5E52;
+
+  /* ============ 四色信号带（四个栏目的专色，用于页眉品牌带） ============ */
+  --ribbon: linear-gradient(
+    90deg,
+    var(--flash) 0 25%,
+    var(--deal) 0 50%,
+    var(--gold) 0 75%,
+    var(--oil) 0 100%
+  );
 }

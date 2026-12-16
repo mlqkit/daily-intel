@@ -45,7 +45,7 @@ const commissionSeries = computed(() => [
   {
     name: '预估佣金',
     data: stats.value.trend.map((t) => t.commission),
-    color: '#B45309',
+    color: '#9A5F05',
   },
 ])
 

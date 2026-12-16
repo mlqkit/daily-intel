@@ -40,8 +40,8 @@ main {
   place-items: center;
   width: 46px;
   height: 46px;
-  background: rgba(15, 20, 26, 0.86);
-  color: var(--on-ink-strong);
+  background: var(--flash);
+  color: var(--paper-2);
   font-size: var(--text-xs);
   line-height: 1.3;
   text-align: center;

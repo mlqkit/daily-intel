@@ -21,7 +21,7 @@ echarts.use([
 
 const props = defineProps({
   points: { type: Array, default: () => [] },
-  color: { type: String, default: '#856220' },
+  color: { type: String, default: '#9A5F05' },
   unit: { type: String, default: '' },
   height: { type: String, default: '320px' },
 })

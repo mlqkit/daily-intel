@@ -8,7 +8,7 @@ body.admin-console {
   --admin-hover: #F1F5F9;
   --admin-active: #E2E8F0;
 
-  --el-color-primary: #0F141A;
+  --el-color-primary: #11332B;
   --el-color-primary-light-3: #1F2937;
   --el-color-primary-light-5: #475569;
   --el-color-primary-light-7: #94A3B8;
@@ -69,7 +69,7 @@ body.admin-console {
   --el-bg-color-page: #FFFFFF;
   --el-bg-color-overlay: #FFFFFF;
   --el-disabled-bg-color: #F1F5F9;
-  --el-mask-color: rgba(15, 20, 26, 0.4);
+  --el-mask-color: rgba(17, 51, 43, 0.4);
   --el-box-shadow-light: var(--shadow-md);
 
   /* 表格 */
@@ -118,7 +118,8 @@ html {
 
 body {
   margin: 0;
-  background: var(--paper);
+  background-color: var(--paper);
+  background-image: linear-gradient(180deg, #E0F3E9 0px, var(--paper) 520px);
   color: var(--ink);
   font-family: var(--font-body);
   font-size: var(--text-md);
@@ -184,26 +185,37 @@ img {
 
 /* ============ 栏目标题（报纸版面感） ============ */
 .section-head {
+  position: relative;
   display: flex;
   align-items: baseline;
-  gap: var(--space-4);
-  border-bottom: 2px solid var(--ink);
+  gap: var(--space-3);
+  border-bottom: 1px solid var(--line);
   padding-bottom: var(--space-2);
   margin-bottom: var(--space-5);
 }
 
+.section-head::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 40px;
+  height: 2px;
+  background: var(--section, var(--ink));
+}
+
 .section-head h2 {
   font-family: var(--font-display);
-  font-size: var(--text-2xl);
+  font-size: var(--text-xl);
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   margin: 0;
 }
 
 .section-head .sub {
   font-size: var(--text-xs);
   color: var(--ink-4);
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
 }
 
 .section-head .more {
@@ -212,24 +224,38 @@ img {
   color: var(--ink-3);
   border-bottom: 1px solid var(--ink-4);
   padding-bottom: 1px;
-  transition: color 0.15s;
+  transition: color 0.15s, border-color 0.15s;
 }
 
 .section-head .more:hover {
   color: var(--ink);
+  border-color: var(--ink);
 }
 
 /* ============ 页面通用头部（Flash/Deals/Gold/Fuel 共享） ============ */
 .page-head {
+  position: relative;
   margin-bottom: var(--space-6);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.page-head::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 72px;
+  height: 3px;
+  background: var(--section, var(--ink));
 }
 
 .page-head .kicker {
   display: inline-block;
   font-family: var(--font-display);
   font-size: var(--text-xs);
-  letter-spacing: 0.3em;
-  color: var(--ink-4);
+  letter-spacing: 0.24em;
+  color: var(--section, var(--ink-4));
   margin-bottom: var(--space-2);
   text-transform: uppercase;
 }
@@ -257,7 +283,7 @@ img {
     padding: 0 var(--space-4);
   }
   .section-head h2 {
-    font-size: var(--text-xl);
+    font-size: var(--text-lg);
   }
   .section-head {
     gap: var(--space-3);

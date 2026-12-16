@@ -6,7 +6,9 @@ const route = useRoute()
 const drawer = ref(false)
 const drawerOpen = ref(false)
 const today = ref('')
+const masthead = ref(null)
 let closeTimer = null
+let sizeObserver = null
 
 const nav = [
   { name: 'flash', label: '情报快讯', desc: '7×24 财经快讯', to: '/flash' },
@@ -45,16 +47,25 @@ onMounted(() => {
   const week = ['日', '一', '二', '三', '四', '五', '六'][d.getDay()]
   today.value = `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 星期${week}`
   window.addEventListener('keydown', onKey)
+
+  // 供吸顶的筛选栏等元素计算 top 偏移
+  sizeObserver = new ResizeObserver(() => {
+    document.documentElement.style.setProperty('--masthead-h', `${masthead.value.offsetHeight}px`)
+  })
+  sizeObserver.observe(masthead.value)
 })
 
 onUnmounted(() => {
   window.removeEventListener('keydown', onKey)
   lockScroll(false)
+  sizeObserver?.disconnect()
+  document.documentElement.style.removeProperty('--masthead-h')
 })
 </script>
 
 <template>
-  <header class="masthead">
+  <header ref="masthead" class="masthead">
+    <span class="ribbon" aria-hidden="true"></span>
     <div class="shell">
       <div class="top">
         <RouterLink to="/" class="brand" aria-label="情报台首页">
@@ -146,8 +157,17 @@ onUnmounted(() => {
 
 <style scoped>
 .masthead {
+  position: sticky;
+  top: 0;
+  z-index: 100;
   background: var(--paper-2);
   border-bottom: 1px solid var(--line);
+}
+
+.ribbon {
+  display: block;
+  height: 4px;
+  background: var(--ribbon);
 }
 
 .top {
@@ -232,7 +252,7 @@ onUnmounted(() => {
   right: var(--space-3);
   bottom: -1px;
   height: 2px;
-  background: var(--ink);
+  background: var(--flash);
 }
 
 .burger {
@@ -262,7 +282,7 @@ onUnmounted(() => {
 .scrim {
   position: fixed;
   inset: 0;
-  background: rgba(15, 20, 26, 0.4);
+  background: rgba(17, 51, 43, 0.4);
   z-index: 900;
 }
 
@@ -277,7 +297,7 @@ onUnmounted(() => {
   z-index: 901;
   display: flex;
   flex-direction: column;
-  box-shadow: -8px 0 28px rgba(15, 20, 26, 0.14);
+  box-shadow: -8px 0 28px rgba(17, 51, 43, 0.14);
   padding: 0 0 env(safe-area-inset-bottom, 0);
 }
 

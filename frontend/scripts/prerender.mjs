@@ -86,10 +86,10 @@ async function getJSON(path) {
 
 // ---------- 通用片段 ----------
 const STYLE_WRAP =
-  "max-width:920px;margin:0 auto;padding:24px 16px 48px;font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;color:#0F141A;line-height:1.75;"
+  "max-width:920px;margin:0 auto;padding:24px 16px 48px;font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;color:#11332B;line-height:1.75;"
 
 function pageHeader(route, sources) {
-  return `<header style="border-top:3px solid #0F141A;padding-top:16px;margin-bottom:8px;">
+  return `<header style="border-top:3px solid #11332B;padding-top:16px;margin-bottom:8px;">
         <h1 style="font-size:28px;margin:0 0 8px;">${esc(route.title)}</h1>
         <p style="margin:0 0 4px;color:#3a4450;">${esc(route.description)}</p>
         <p style="margin:0;font-size:13px;color:#6b7683;">数据更新：${esc(fmtNow())}（北京时间） · 数据来源：${esc(sources)}</p>
@@ -352,7 +352,7 @@ function fallbackBlock(route) {
     (r) => `          <li><a href="${r.path}">${esc(r.name === 'home' ? '首页' : r.title)}</a></li>`
   ).join('\n')
   return `<!--seo:start-->
-      <div class="seo-fallback" style="max-width: 720px; margin: 48px auto; padding: 0 16px; font-family: system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif; color: #0F141A; line-height: 1.7;">
+      <div class="seo-fallback" style="max-width: 720px; margin: 48px auto; padding: 0 16px; font-family: system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif; color: #11332B; line-height: 1.7;">
         <h1>${esc(route.title)}</h1>
         <p>${esc(route.description)}</p>
         <ul>

@@ -1,28 +1,33 @@
 <script setup>
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { api } from '../api'
 import { clockTime, dayLabel } from '../utils/format'
 import StateBlock from '../components/StateBlock.vue'
+import { useInfiniteScroll } from '../composables/useInfiniteScroll'
 
 const state = reactive({ loading: true, error: '', items: [], total: 0 })
 const page = ref(1)
 const size = 20
 const keyword = ref('')
+const moreError = ref('')
 
 async function load(reset = false) {
-  if (reset) page.value = 1
+  const target = reset ? 1 : page.value + 1
   state.loading = true
   state.error = ''
+  moreError.value = ''
   try {
     const res = await api.flashes({
-      page: page.value,
+      page: target,
       size,
       keyword: keyword.value.trim() || undefined,
     })
     state.items = reset ? res.items : [...state.items, ...res.items]
     state.total = res.total
+    page.value = target
   } catch (e) {
-    state.error = e.message
+    if (reset || !state.items.length) state.error = e.message
+    else moreError.value = e.message
   } finally {
     state.loading = false
   }
@@ -33,9 +38,15 @@ function search() {
 }
 
 function loadMore() {
-  page.value += 1
+  if (state.loading || state.items.length >= state.total) return
   load(false)
 }
+
+const footerEl = ref(null)
+const canAutoLoad = computed(
+  () => !state.loading && !state.error && !moreError.value && state.items.length < state.total,
+)
+useInfiniteScroll(footerEl, () => canAutoLoad.value, loadMore)
 
 onMounted(() => load(true))
 
@@ -110,8 +121,9 @@ const groups = () => {
         </section>
       </div>
 
-      <div class="footer-actions">
+      <div ref="footerEl" class="footer-actions">
         <p class="stat num">已显示 {{ state.items.length }} / {{ state.total }} 条</p>
+        <p v-if="moreError" class="more-error" role="alert">{{ moreError }}</p>
         <button
           v-if="state.items.length < state.total"
           class="more-btn"
@@ -119,7 +131,7 @@ const groups = () => {
           :disabled="state.loading"
           @click="loadMore"
         >
-          {{ state.loading ? '加载中…' : '加载更多' }}
+          {{ state.loading ? '加载中…' : moreError ? '重试' : '加载更多' }}
         </button>
       </div>
     </StateBlock>
@@ -129,21 +141,15 @@ const groups = () => {
 <style scoped>
 .page {
   padding-top: var(--space-6);
+  --section: var(--flash);
 }
 
 /* 栏目标题颜色由栏目专色驱动 */
 .page-head {
-  border-bottom: 3px solid var(--flash);
-  padding-bottom: var(--space-4);
-  margin-bottom: var(--space-6);
   display: flex;
   align-items: flex-end;
   gap: var(--space-6);
   justify-content: space-between;
-}
-
-.page-head .kicker {
-  color: var(--flash);
 }
 
 .page-head .lede {
@@ -173,8 +179,8 @@ const groups = () => {
 
 .search button {
   padding: 0 var(--space-4);
-  border: 1px solid var(--ink);
-  background: var(--ink);
+  border: 1px solid var(--section);
+  background: var(--section);
   color: var(--paper-2);
   border-radius: 0 var(--radius) var(--radius) 0;
   cursor: pointer;
@@ -182,7 +188,7 @@ const groups = () => {
 }
 
 .search button:hover {
-  background: var(--ink-2);
+  background: color-mix(in srgb, var(--section) 88%, #000);
 }
 
 .day {
@@ -282,19 +288,25 @@ a.text:hover {
   color: var(--ink-4);
 }
 
+.more-error {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--up);
+}
+
 .more-btn {
   margin-left: auto;
   padding: var(--space-2) var(--space-6);
-  border: 1px solid var(--ink);
+  border: 1px solid var(--section);
   background: transparent;
-  color: var(--ink);
+  color: var(--section);
   border-radius: var(--radius);
   cursor: pointer;
   font-size: var(--text-sm);
 }
 
 .more-btn:hover:not(:disabled) {
-  background: var(--ink);
+  background: var(--section);
   color: var(--paper-2);
 }
 

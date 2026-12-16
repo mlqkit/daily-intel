@@ -446,7 +446,7 @@ watch(range, () => {
           </div>
         </div>
 
-        <TrendChart :points="cnVisible" color="#B45309" unit="元/克" height="320px" />
+        <TrendChart :points="cnVisible" color="#9A5F05" unit="元/克" height="320px" />
       </StateBlock>
     </section>
 
@@ -494,7 +494,7 @@ watch(range, () => {
           </div>
         </div>
 
-        <TrendChart :points="visible" color="#B45309" unit="美元/盎司" height="380px" />
+        <TrendChart :points="visible" color="#9A5F05" unit="美元/盎司" height="380px" />
       </StateBlock>
     </section>
 
@@ -510,16 +510,7 @@ watch(range, () => {
 <style scoped>
 .page {
   padding-top: var(--space-6);
-}
-
-.page-head {
-  border-bottom: 3px solid var(--gold);
-  padding-bottom: var(--space-4);
-  margin-bottom: var(--space-6);
-}
-
-.page-head .kicker {
-  color: var(--gold);
+  --section: var(--gold);
 }
 
 .page-head .lede {

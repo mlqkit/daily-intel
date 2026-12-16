@@ -82,9 +82,9 @@ const errorText = computed(() => readableErrorText(props.error))
 .retry {
   margin-top: var(--space-3);
   padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--ink);
+  border: 1px solid var(--section, var(--ink));
   background: transparent;
-  color: var(--ink);
+  color: var(--section, var(--ink));
   border-radius: var(--radius);
   cursor: pointer;
   font-size: var(--text-sm);
@@ -92,7 +92,7 @@ const errorText = computed(() => readableErrorText(props.error))
 }
 
 .retry:hover {
-  background: var(--ink);
+  background: var(--section, var(--ink));
   color: var(--paper-2);
 }
 </style>

@@ -233,16 +233,7 @@ onMounted(() => {
 <style scoped>
 .page {
   padding-top: var(--space-6);
-}
-
-.page-head {
-  border-bottom: 3px solid var(--oil);
-  padding-bottom: var(--space-4);
-  margin-bottom: var(--space-6);
-}
-
-.page-head .kicker {
-  color: var(--oil);
+  --section: var(--oil);
 }
 
 .page-head .lede {
@@ -252,6 +243,7 @@ onMounted(() => {
 .local-card {
   background: var(--paper-2);
   border: 1px solid var(--line);
+  border-top: 3px solid var(--oil);
   padding: var(--space-5) var(--space-6);
 }
 
@@ -297,16 +289,16 @@ onMounted(() => {
 .refresh {
   flex: none;
   padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--ink);
+  border: 1px solid var(--section);
   background: transparent;
-  color: var(--ink);
+  color: var(--section);
   border-radius: var(--radius);
   font-size: var(--text-sm);
   cursor: pointer;
 }
 
 .refresh:hover:not(:disabled) {
-  background: var(--ink);
+  background: var(--section);
   color: var(--paper-2);
 }
 
@@ -371,7 +363,7 @@ onMounted(() => {
 .adjust-note {
   margin: var(--space-4) 0 0;
   padding: var(--space-3) var(--space-4);
-  background: var(--tint-info);
+  background: var(--oil-tint);
   font-size: var(--text-sm);
   line-height: 1.7;
   color: var(--ink-2);
@@ -503,7 +495,7 @@ onMounted(() => {
 }
 
 .fuel-table tbody tr.me {
-  background: var(--tint-info);
+  background: var(--oil-tint);
 }
 
 .fuel-table tbody tr.me th {
