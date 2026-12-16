@@ -43,7 +43,7 @@ daily-intel/
 │  │  ├─ routers/             flash / deals / market / fuel / rss / admin / stats
 │  │  └─ services/
 │  │     ├─ collector.py      采集调度（幂等落库）
-│  │     ├─ geo.py            IP 归属地解析 + 缓存
+│  │     ├─ geo.py            IP 归属地解析（ip2region 离线库）
 │  │     ├─ dedupe.py         羊毛去重指纹
 │  │     └─ collectors/       各类数据源采集器
 │  ├─ Dockerfile
@@ -250,8 +250,10 @@ curl http://127.0.0.1:8080/api
 
 `GET /api/fuel/local` 的取 IP 顺序：`X-Forwarded-For` → `X-Real-IP` → 直连地址。
 
-- 结果按 IP 缓存 24 小时（`geo_cache` 表），避免频繁请求第三方
-- 内网 IP 或识别失败时回退到 `.env` 的 `DEFAULT_PROVINCE`
+- 省份解析使用本地 **ip2region 离线库**（`backend/app/data/ip2region_v4.xdb`，约 11MB），纯内存查询、不发任何外网请求；`py-ip2region` 为官方绑定
+- 内网 IP、境外 IP 或识别失败时回退到 `.env` 的 `DEFAULT_PROVINCE`
+- 库文件缺失时自动降级为默认省份，不影响启动；可用 `IP2REGION_DB_PATH` 覆盖 v4 库路径
+- 默认只内置 IPv4 库：需要支持纯 IPv6 访客时，把 `ip2region_v6.xdb` 放到同目录（或自定义路径同目录）即可自动加载
 - **生产部署必须让反向代理透传真实 IP**，否则所有用户都会看到默认省份：
 
 ```nginx

@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .config import get_settings
 from .db import SessionLocal, ensure_database, init_models
-from .models import DealCategory, GeoCache, RssSource
+from .models import DealCategory, RssSource
 from .routers import admin, admin_deals, admin_orders, deals, flash, fuel, market, rss, stats
 from .services import collector, tracking
 from .services.deal_config import load_deal_config
@@ -82,19 +82,10 @@ def seed_deal_categories() -> None:
 
 
 def _province_for_ip(ip: str) -> str:
-    """访问统计只需要省份，命中缓存则不请求外网。"""
-    from .services.geo import is_private, normalize_province
+    """访问统计使用本地离线库解析省份，内网/境外 IP 返回空串。"""
+    from .services.geo import province_for_ip
 
-    if not ip or is_private(ip):
-        return ""
-    db = SessionLocal()
-    try:
-        cached = db.get(GeoCache, ip)
-        if cached and cached.province:
-            return normalize_province(cached.province)
-    finally:
-        db.close()
-    return ""
+    return province_for_ip(ip)
 
 
 def _startup_collect() -> None:

@@ -25,7 +25,8 @@ class Settings(BaseSettings):
     default_province: str = "北京"
     collect_on_startup: bool = True
     cors_origins: str = "*"
-    geo_cache_hours: int = 24
+    # ip2region 离线库路径，留空使用内置 app/data/ip2region_v4.xdb
+    ip2region_db_path: str = ""
     collect_timeout: int = 15
 
     # ---- 管理端 ----

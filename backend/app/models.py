@@ -224,20 +224,6 @@ class FuelPrice(Base):
     )
 
 
-class GeoCache(Base):
-    """IP 归属地缓存，避免反复请求第三方接口。"""
-
-    __tablename__ = "geo_cache"
-
-    ip: Mapped[str] = mapped_column(String(64), primary_key=True)
-    country: Mapped[str] = mapped_column(String(64), default="")
-    province: Mapped[str] = mapped_column(String(32), default="")
-    city: Mapped[str] = mapped_column(String(64), default="")
-    updated_at: Mapped[datetime] = mapped_column(
-        DateTime, default=tz_now, onupdate=tz_now
-    )
-
-
 class RssSource(Base):
     """可配置的 RSS 源，后台增删改后由定时任务采集。"""
 

@@ -11,3 +11,4 @@ lxml==6.0.0
 APScheduler==3.11.0
 python-dotenv==1.1.1
 feedparser==6.0.14
+py-ip2region==3.0.6
