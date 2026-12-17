@@ -57,11 +57,36 @@ const CONFIG_TABS = [
 const INTERVAL_OPTIONS = [10, 15, 30, 60, 120, 180, 360, 720]
 const DEAL_RETENTION_OPTIONS = [30, 60, 90, 180, 365]
 const CLICK_RETENTION_OPTIONS = [90, 180, 365, 730]
-const MATERIAL_OPTIONS = [
-  { value: '3756', label: '3756 · 好券直播·综合' },
-  { value: '80309', label: '80309 · 物料搜索默认库' },
-  { value: '120232', label: '120232 · 个性化算法' },
-]
+const materialOptions = ref([])
+const materialsLoading = ref(false)
+const materialsError = ref('')
+async function loadMaterials(refresh = false) {
+  materialsLoading.value = true
+  materialsError.value = ''
+  try {
+    const f = configDialog.form
+    const res = await adminApi.taobaoMaterials(
+      {
+        taobao_app_key: f.taobao_app_key?.trim() || undefined,
+        taobao_app_secret: f.taobao_app_secret?.trim() || undefined,
+      },
+      refresh,
+    )
+    materialOptions.value = (res.items || []).map((it) => {
+      const name = it.material_name || '未命名物料'
+      const ended =
+        it.end_time && Number(it.end_time) * 1000 < Date.now() ? '（已结束）' : ''
+      return {
+        value: String(it.material_id),
+        label: `${it.material_id} · ${name}${ended}`,
+      }
+    })
+  } catch (e) {
+    materialsError.value = e.message
+  } finally {
+    materialsLoading.value = false
+  }
+}
 const materialModeHint = computed(() =>
   configDialog.form.taobao_material_mode === 'round_robin'
     ? '每次采集只请求一个物料库，按顺序轮换，节省调用额度。'
@@ -330,6 +355,8 @@ async function openConfig() {
     configDialog.pddResult = null
     configTab.value = 'taobao'
     configDialog.visible = true
+    materialOptions.value = []
+    loadMaterials()
   } catch (e) {
     ElMessage.error(e.message)
   }
@@ -840,17 +867,35 @@ onMounted(() => {
                 filterable
                 allow-create
                 default-first-option
+                :loading="materialsLoading"
                 placeholder="可多选或输入物料 ID"
                 style="width: 100%"
               >
                 <el-option
-                  v-for="o in MATERIAL_OPTIONS"
+                  v-for="o in materialOptions"
                   :key="o.value"
                   :label="o.label"
                   :value="o.value"
                 />
               </el-select>
-              <p class="cfg-hint">物料库决定商品池，与推广位、媒体 ID 无关；可多选。</p>
+              <p v-if="materialsError" class="cfg-hint cfg-hint-error">
+                物料列表加载失败：{{ materialsError }}
+                <el-button link type="primary" size="small" @click="loadMaterials(true)">
+                  重试
+                </el-button>
+              </p>
+              <p v-else class="cfg-hint">
+                物料库决定商品池，与推广位、媒体 ID 无关；可多选。
+                <el-button
+                  link
+                  type="primary"
+                  size="small"
+                  :loading="materialsLoading"
+                  @click="loadMaterials(true)"
+                >
+                  刷新物料列表
+                </el-button>
+              </p>
             </el-form-item>
             <el-form-item label="拉取方式" class="cfg-span-2">
               <el-radio-group v-model="configDialog.form.taobao_material_mode">
@@ -1343,6 +1388,10 @@ h1 {
   font-size: var(--text-xs);
   line-height: 1.5;
   color: var(--ink-4);
+}
+
+.cfg-hint-error {
+  color: #92400E;
 }
 
 .cfg-footer {

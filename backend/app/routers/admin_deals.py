@@ -118,6 +118,30 @@ def test_deals(
         raise HTTPException(400, str(exc))
 
 
+@router.post("/deals/taobao/materials")
+def taobao_materials(
+    payload: DealTestIn | None = None,
+    refresh: bool = Query(False),
+    db: Session = Depends(get_db),
+):
+    """查询淘宝联盟官方物料库列表，供后台物料下拉使用。"""
+    from ..services.collectors.deals.taobao import list_material_ids
+
+    cfg = load_deal_config(db)
+    for key, value in (payload.model_dump(exclude_none=True) if payload else {}).items():
+        if value:
+            cfg[key] = value
+    app_key = (cfg.get("taobao_app_key") or "").strip()
+    app_secret = (cfg.get("taobao_app_secret") or "").strip()
+    if not app_key or not app_secret:
+        raise HTTPException(400, "请先填写淘宝联盟 App Key 和 App Secret")
+    try:
+        items = list_material_ids(app_key, app_secret, refresh=refresh)
+    except RuntimeError as exc:
+        raise HTTPException(400, str(exc))
+    return {"items": items, "total": len(items)}
+
+
 @router.post("/deals", response_model=DealOut)
 def create_deal(payload: DealCreate, db: Session = Depends(get_db)):
     deal = Deal(

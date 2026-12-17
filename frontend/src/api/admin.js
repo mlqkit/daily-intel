@@ -80,6 +80,11 @@ export const adminApi = {
   bulkDeleteDeals: (ids) => http.post('/admin/deals/bulk-delete', { ids }),
   collectDeals: (source) => http.post('/admin/deals/collect', null, { params: { source }, timeout: 120000 }),
   testDeals: (source, payload) => http.post('/admin/deals/test', payload, { params: { source }, timeout: 60000 }),
+  taobaoMaterials: (payload, refresh = false) =>
+    http.post('/admin/deals/taobao/materials', payload || {}, {
+      params: refresh ? { refresh: true } : undefined,
+      timeout: 60000,
+    }),
 
   dealCategories: () => http.get('/admin/deal-categories'),
   createDealCategory: (payload) => http.post('/admin/deal-categories', payload),
