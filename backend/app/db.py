@@ -81,6 +81,9 @@ COLUMN_PATCHES: dict[str, list[str]] = {
         "ADD COLUMN device VARCHAR(16) NOT NULL DEFAULT ''",
         "ADD COLUMN browser VARCHAR(32) NOT NULL DEFAULT ''",
         "ADD COLUMN os VARCHAR(32) NOT NULL DEFAULT ''",
+        "ADD COLUMN province VARCHAR(32) NOT NULL DEFAULT ''",
+        "ADD INDEX ix_deal_click_province (province)",
+        "ADD COLUMN city VARCHAR(32) NOT NULL DEFAULT ''",
     ],
     "gold_price": [
         "ADD COLUMN buy FLOAT NOT NULL DEFAULT 0",

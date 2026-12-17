@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from ..db import get_db
 from ..models import Deal, DealClick, DealTag, deal_tag_link
 from ..schemas import DealOut, Page
+from ..services.geo import location_for_ip
 from ..services.tracking import parse_ua
 from ..utils.request import client_ip
 from ..utils.timeutil import now
@@ -120,6 +121,7 @@ def record_click(deal_id: int, request: Request, db: Session = Depends(get_db)):
     ip = client_ip(request)
     visitor = (request.headers.get("x-visitor-id") or "").strip() or f"ip-{ip}"
     device, browser, os_name = parse_ua(request.headers.get("user-agent", ""))
+    province, city = location_for_ip(ip)
     db.add(
         DealClick(
             deal_id=deal.id,
@@ -131,6 +133,8 @@ def record_click(deal_id: int, request: Request, db: Session = Depends(get_db)):
             os=os_name,
             visitor_id=visitor[:64],
             ip=ip[:64],
+            province=province[:32],
+            city=city[:32],
             referrer=(request.headers.get("referer") or "")[:512],
             click_date=now().strftime("%Y-%m-%d"),
         )

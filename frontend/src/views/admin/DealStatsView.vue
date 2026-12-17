@@ -8,7 +8,16 @@ import TrafficChart from '../../components/TrafficChart.vue'
 
 const days = ref(14)
 const loading = ref(false)
-const data = ref({ rows: [], by_platform: [], today: [], trend: [], devices: [], top_ips: [] })
+const data = ref({
+  rows: [],
+  by_platform: [],
+  today: [],
+  trend: [],
+  devices: [],
+  top_ips: [],
+  provinces: [],
+  cities: [],
+})
 
 const DAY_OPTIONS = [7, 14, 30]
 
@@ -26,6 +35,13 @@ const deviceLabels = computed(() => data.value.devices.map((d) => deviceLabel(d.
 const deviceSeries = computed(() => [
   { name: '点击次数', data: data.value.devices.map((d) => d.clicks) },
 ])
+
+const provinceRows = computed(() => data.value.provinces || [])
+const provinceLabels = computed(() => provinceRows.value.map((p) => p.province))
+const provinceSeries = computed(() => [
+  { name: '点击次数', data: provinceRows.value.map((p) => p.clicks) },
+])
+const cityRows = computed(() => data.value.cities || [])
 
 function deviceLabel(d) {
   return { mobile: '手机', desktop: '电脑', tablet: '平板' }[d] || d || '未知'
@@ -132,6 +148,38 @@ onMounted(load)
 
     <section class="adm-panel">
       <div class="adm-panel-head">
+        <h2>地区分布</h2>
+        <span class="adm-panel-sub">按 IP 归属地 · 近 {{ days }} 天</span>
+      </div>
+
+      <div v-if="provinceRows.length || cityRows.length" class="cols">
+        <div>
+          <p class="sub-head">省份 · 点击次数</p>
+          <TrafficChart
+            v-if="provinceRows.length"
+            type="bar"
+            horizontal
+            :labels="provinceLabels"
+            :series="provinceSeries"
+            :height="`${Math.max(220, provinceRows.length * 24 + 40)}px`"
+          />
+          <el-empty v-else description="暂无省份数据" :image-size="60" />
+        </div>
+        <div>
+          <p class="sub-head">城市 · 点击与人数</p>
+          <el-table :data="cityRows" size="small" max-height="360" empty-text="暂无城市数据">
+            <el-table-column prop="city" label="城市" min-width="100" />
+            <el-table-column prop="province" label="省份" width="90" />
+            <el-table-column prop="clicks" label="点击次数" width="100" align="right" />
+            <el-table-column prop="visitors" label="点击人数" width="100" align="right" />
+          </el-table>
+        </div>
+      </div>
+      <el-empty v-else description="暂无地区数据，新的点击会根据 IP 自动记录省市" :image-size="60" />
+    </section>
+
+    <section class="adm-panel">
+      <div class="adm-panel-head">
         <h2>每日明细</h2>
         <span class="adm-panel-sub">日期 · 平台 · 点击 · 人数</span>
       </div>
@@ -154,6 +202,13 @@ onMounted(load)
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-4);
+}
+
+.sub-head {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--ink-4);
+  letter-spacing: 0.04em;
 }
 
 @media (max-width: 1100px) {

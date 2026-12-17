@@ -108,16 +108,33 @@ def _search(ip: str) -> tuple[str, str, str]:
     return parts[0], parts[1], parts[2]
 
 
-def province_for_ip(ip: str) -> str:
-    """只返回识别出的国内省份短名；内网/境外/无效 IP 返回空串。"""
+def _normalize_city(name: str, province: str = "") -> str:
+    """城市短名：去掉「市」后缀，直辖市与县/市辖区类占位回退到省名。"""
+    name = (name or "").strip()
+    if not name or name in ("市辖区", "县", "省直辖县级行政区划", "自治区直辖县级行政区划"):
+        return province
+    if name.endswith("市") and len(name) > 2:
+        name = name[:-1]
+    return name
+
+
+def location_for_ip(ip: str) -> tuple[str, str]:
+    """返回国内可识别的 (省份短名, 城市短名)；内网/境外/无效 IP 返回空串。"""
     ip = (ip or "").strip()
     if not ip or is_private(ip):
-        return ""
-    country, region, _city = _search(ip)
+        return "", ""
+    country, region, city = _search(ip)
     if country != "中国":
-        return ""
+        return "", ""
     province = normalize_province(region)
-    return province if province in VALID_PROVINCES else ""
+    if province not in VALID_PROVINCES:
+        return "", ""
+    return province, _normalize_city(city, province)
+
+
+def province_for_ip(ip: str) -> str:
+    """只返回识别出的国内省份短名；内网/境外/无效 IP 返回空串。"""
+    return location_for_ip(ip)[0]
 
 
 def resolve_ip(ip: str) -> dict:

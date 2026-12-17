@@ -137,6 +137,8 @@ class DealClick(Base):
     os: Mapped[str] = mapped_column(String(32), default="")
     visitor_id: Mapped[str] = mapped_column(String(64), index=True)
     ip: Mapped[str] = mapped_column(String(64), default="")
+    province: Mapped[str] = mapped_column(String(32), default="", index=True)
+    city: Mapped[str] = mapped_column(String(32), default="")
     referrer: Mapped[str] = mapped_column(String(512), default="")
     click_date: Mapped[str] = mapped_column(String(10), index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=tz_now)

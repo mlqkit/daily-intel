@@ -362,6 +362,31 @@ def click_stats(days: int = Query(14, ge=1, le=365), db: Session = Depends(get_d
         .limit(20)
         .all()
     )
+    provinces = (
+        db.query(
+            DealClick.province,
+            func.count(DealClick.id),
+            func.count(func.distinct(DealClick.visitor_id)),
+        )
+        .filter(DealClick.click_date >= start, DealClick.province != "")
+        .group_by(DealClick.province)
+        .order_by(func.count(DealClick.id).desc())
+        .limit(20)
+        .all()
+    )
+    cities = (
+        db.query(
+            DealClick.province,
+            DealClick.city,
+            func.count(DealClick.id),
+            func.count(func.distinct(DealClick.visitor_id)),
+        )
+        .filter(DealClick.click_date >= start, DealClick.city != "")
+        .group_by(DealClick.province, DealClick.city)
+        .order_by(func.count(DealClick.id).desc())
+        .limit(20)
+        .all()
+    )
 
     def pack(items):
         return [{"platform": p or "未知", "clicks": c, "visitors": v} for p, c, v in items]
@@ -379,4 +404,11 @@ def click_stats(days: int = Query(14, ge=1, le=365), db: Session = Depends(get_d
             {"device": d or "未知", "clicks": c, "visitors": v} for d, c, v in devices
         ],
         "top_ips": [{"ip": ip, "clicks": c, "visitors": v} for ip, c, v in top_ips],
+        "provinces": [
+            {"province": p, "clicks": c, "visitors": v} for p, c, v in provinces
+        ],
+        "cities": [
+            {"province": p or "未知", "city": ct, "clicks": c, "visitors": v}
+            for p, ct, c, v in cities
+        ],
     }

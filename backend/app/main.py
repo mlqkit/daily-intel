@@ -122,6 +122,9 @@ async def lifespan(app: FastAPI):
     db = SessionLocal()
     try:
         deal_cfg = load_deal_config(db)
+        located = tracking.backfill_click_locations(db)
+        if located:
+            log.info("backfilled %s deal click locations", located)
     finally:
         db.close()
     try:

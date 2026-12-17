@@ -7,7 +7,7 @@ from fastapi import Request
 from sqlalchemy.orm import Session
 
 from ..config import get_settings
-from ..models import PageView
+from ..models import DealClick, PageView
 from ..utils.request import client_ip
 from ..utils.timeutil import now
 
@@ -115,3 +115,42 @@ def record(
     except Exception as exc:
         db.rollback()
         log.warning("track failed: %s", exc)
+
+
+def backfill_click_locations(db: Session) -> int:
+    """按明细里已存的 IP 回填旧的福利点击省份/城市；无法识别则跳过。"""
+    from .geo import location_for_ip
+
+    ips = [
+        row[0]
+        for row in db.query(DealClick.ip)
+        .filter(
+            DealClick.province == "",
+            DealClick.city == "",
+            DealClick.ip != "",
+        )
+        .group_by(DealClick.ip)
+        .all()
+    ]
+    updated = 0
+    for ip in ips:
+        province, city = location_for_ip(ip)
+        if not province and not city:
+            continue
+        updated += (
+            db.query(DealClick)
+            .filter(
+                DealClick.ip == ip,
+                DealClick.province == "",
+                DealClick.city == "",
+            )
+            .update({"province": province, "city": city}, synchronize_session=False)
+        )
+    if updated:
+        try:
+            db.commit()
+        except Exception as exc:
+            db.rollback()
+            log.warning("backfill click locations failed: %s", exc)
+            return 0
+    return updated
