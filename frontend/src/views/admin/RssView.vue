@@ -215,8 +215,8 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="rss">
-    <header class="head">
+  <div class="rss adm-page tone-oil">
+    <header class="adm-head">
       <div>
         <h1>RSS 配置</h1>
         <p class="sub">添加信息源后，后端每 20 分钟自动抓取一次；也可手动触发。</p>
@@ -236,10 +236,10 @@ onMounted(async () => {
     />
 
     <!-- 新增 -->
-    <section class="panel">
-      <div class="panel-head">
+    <section class="adm-panel">
+      <div class="adm-panel-head">
         <h2>添加订阅源</h2>
-        <span class="panel-sub">支持 RSS 2.0 与 Atom</span>
+        <span class="adm-panel-sub">支持 RSS 2.0 与 Atom</span>
       </div>
 
       <el-form :model="form" label-position="top" class="add-form" @submit.prevent="addSource">
@@ -273,10 +273,10 @@ onMounted(async () => {
     </section>
 
     <!-- 源列表 -->
-    <section class="panel">
-      <div class="panel-head">
+    <section class="adm-panel">
+      <div class="adm-panel-head">
         <h2>订阅源</h2>
-        <span class="panel-sub">{{ sources.length }} 个</span>
+        <span class="adm-panel-sub">{{ sources.length }} 个</span>
       </div>
 
       <el-skeleton v-if="loading" :rows="4" animated />
@@ -361,10 +361,10 @@ onMounted(async () => {
     </section>
 
     <!-- 文章 -->
-    <section class="panel">
-      <div class="panel-head">
+    <section class="adm-panel">
+      <div class="adm-panel-head">
         <h2>已抓取文章</h2>
-        <span class="panel-sub">{{ articles.total }} 条</span>
+        <span class="adm-panel-sub">{{ articles.total }} 条</span>
         <el-tag
           v-if="filterSource"
           size="small"
@@ -422,58 +422,8 @@ onMounted(async () => {
   width: 100%;
 }
 
-.head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-5);
-  border-bottom: 2px solid var(--ink);
-  padding-bottom: var(--space-3);
-  margin-bottom: var(--space-5);
-  flex-wrap: wrap;
-}
-
-h1 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-2xl);
-  letter-spacing: 0.05em;
-}
-
-.sub {
-  margin: var(--space-1) 0 0;
-  font-size: var(--text-sm);
-  color: var(--ink-4);
-}
-
 .page-alert {
   margin-bottom: var(--space-4);
-}
-
-.panel {
-  background: var(--admin-surface);
-  border: 1px solid var(--line);
-  padding: var(--space-4) var(--space-4);
-  margin-bottom: var(--space-5);
-}
-
-.panel-head {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
-  margin-bottom: var(--space-3);
-}
-
-.panel-head h2 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-md);
-  letter-spacing: 0.06em;
-}
-
-.panel-sub {
-  font-size: var(--text-xs);
-  color: var(--ink-4);
 }
 
 .filter-tag {

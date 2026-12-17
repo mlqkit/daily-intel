@@ -120,8 +120,8 @@ onUnmounted(() => clearInterval(timer))
 </script>
 
 <template>
-  <div class="dash">
-    <header class="head">
+  <div class="dash adm-page tone-flash">
+    <header class="adm-head">
       <div>
         <h1>流量总览</h1>
         <p class="sub">页面访问统计，时间按中国时区（Asia/Shanghai）分桶</p>
@@ -141,22 +141,22 @@ onUnmounted(() => clearInterval(timer))
       @retry="loadAll"
     >
       <!-- KPI -->
-      <div class="kpis">
-        <div v-for="k in kpis" :key="k.label" class="kpi">
+      <div class="adm-tiles">
+        <div v-for="k in kpis" :key="k.label" class="adm-tile">
           <div class="kpi-top">
-            <span class="kpi-label">{{ k.label }}</span>
+            <span class="adm-tile-label">{{ k.label }}</span>
             <el-icon class="kpi-ico" aria-hidden="true"><component :is="k.icon" /></el-icon>
           </div>
-          <span class="num kpi-value" :class="{ live: k.live }">{{ num(k.value) }}</span>
-          <span class="kpi-note">{{ k.note }}</span>
+          <span class="num adm-tile-value" :class="{ live: k.live }">{{ num(k.value) }}</span>
+          <span class="adm-tile-note">{{ k.note }}</span>
         </div>
       </div>
 
       <!-- 趋势 -->
-      <section class="panel" aria-labelledby="trend-t">
-        <div class="panel-head">
+      <section class="adm-panel" aria-labelledby="trend-t">
+        <div class="adm-panel-head">
           <h2 id="trend-t">访问趋势</h2>
-          <span class="panel-sub">PV / UV 按天</span>
+          <span class="adm-panel-sub">PV / UV 按天</span>
         </div>
         <TrafficChart
           v-if="trendLabels.length"
@@ -168,43 +168,43 @@ onUnmounted(() => clearInterval(timer))
         <el-empty v-else description="暂无趋势数据" :image-size="60" />
       </section>
 
-      <div class="grid-2">
-        <section class="panel" aria-labelledby="pages-t">
-          <div class="panel-head">
+      <div class="adm-grid-2">
+        <section class="adm-panel" aria-labelledby="pages-t">
+          <div class="adm-panel-head">
             <h2 id="pages-t">页面排行</h2>
-            <span class="panel-sub">浏览量</span>
+            <span class="adm-panel-sub">浏览量</span>
           </div>
           <TrafficChart
             v-if="pageLabels.length"
             type="bar"
             horizontal
             :labels="pageLabels"
-            :series="[{ name: '浏览量', data: pageData, color: token('--flash') || '#1e3d63' }]"
+            :series="[{ name: '浏览量', data: pageData, color: token('--flash') || '#1F5FE0' }]"
             height="240px"
           />
           <el-empty v-else description="暂无页面数据" :image-size="60" />
         </section>
 
-        <section class="panel" aria-labelledby="src-t">
-          <div class="panel-head">
+        <section class="adm-panel" aria-labelledby="src-t">
+          <div class="adm-panel-head">
             <h2 id="src-t">访问来源</h2>
-            <span class="panel-sub">按域名</span>
+            <span class="adm-panel-sub">按域名</span>
           </div>
           <TrafficChart
             v-if="sourceLabels.length"
             type="bar"
             horizontal
             :labels="sourceLabels"
-            :series="[{ name: '访问量', data: sourceData, color: token('--deal') || '#8c3f4c' }]"
+            :series="[{ name: '访问量', data: sourceData, color: token('--deal') || '#C22C54' }]"
             height="240px"
           />
           <el-empty v-else description="暂无来源数据" :image-size="60" />
         </section>
       </div>
 
-      <div class="grid-3">
-        <section class="panel" aria-labelledby="dev-t">
-          <div class="panel-head">
+      <div class="adm-grid-3">
+        <section class="adm-panel" aria-labelledby="dev-t">
+          <div class="adm-panel-head">
             <h2 id="dev-t">设备分布</h2>
           </div>
           <TrafficChart
@@ -217,32 +217,32 @@ onUnmounted(() => clearInterval(timer))
           <el-empty v-else description="暂无设备数据" :image-size="60" />
         </section>
 
-        <section class="panel" aria-labelledby="reg-t">
-          <div class="panel-head">
+        <section class="adm-panel" aria-labelledby="reg-t">
+          <div class="adm-panel-head">
             <h2 id="reg-t">地区分布</h2>
-            <span class="panel-sub">按省份</span>
+            <span class="adm-panel-sub">按省份</span>
           </div>
           <TrafficChart
             v-if="regionLabels.length"
             type="bar"
             horizontal
             :labels="regionLabels"
-            :series="[{ name: '访问量', data: regionData, color: token('--oil') || '#1f615c' }]"
+            :series="[{ name: '访问量', data: regionData, color: token('--oil') || '#0B7C6E' }]"
             height="220px"
           />
           <el-empty v-else description="暂无地区数据" :image-size="60" />
         </section>
 
-        <section class="panel" aria-labelledby="rt-t">
-          <div class="panel-head">
+        <section class="adm-panel" aria-labelledby="rt-t">
+          <div class="adm-panel-head">
             <h2 id="rt-t">实时活跃</h2>
-            <span class="panel-sub">每 30 秒刷新</span>
+            <span class="adm-panel-sub">每 30 秒刷新</span>
           </div>
           <TrafficChart
             v-if="realtimeLabels.length"
             type="bar"
             :labels="realtimeLabels"
-            :series="[{ name: '浏览量', data: realtimeData, color: token('--gold') || '#856220' }]"
+            :series="[{ name: '浏览量', data: realtimeData, color: token('--gold') || '#9A5F05' }]"
             height="220px"
           />
           <el-empty v-else description="暂无实时数据" :image-size="60" />
@@ -250,10 +250,10 @@ onUnmounted(() => clearInterval(timer))
       </div>
 
       <!-- 最近访问 -->
-      <section class="panel" aria-labelledby="recent-t">
-        <div class="panel-head">
+      <section class="adm-panel" aria-labelledby="recent-t">
+        <div class="adm-panel-head">
           <h2 id="recent-t">最近访问</h2>
-          <span class="panel-sub">最新 12 条</span>
+          <span class="adm-panel-sub">最新 12 条</span>
         </div>
         <el-table
           :data="state.recent"
@@ -296,49 +296,8 @@ onUnmounted(() => clearInterval(timer))
   width: 100%;
 }
 
-.head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-5);
-  border-bottom: 2px solid var(--ink);
-  padding-bottom: var(--space-3);
-  margin-bottom: var(--space-5);
-  flex-wrap: wrap;
-}
-
-h1 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-2xl);
-  letter-spacing: 0.05em;
-}
-
-.sub {
-  margin: var(--space-1) 0 0;
-  font-size: var(--text-sm);
-  color: var(--ink-4);
-}
-
 .ranges {
   padding-bottom: 2px;
-}
-
-.kpis {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1px;
-  background: var(--line);
-  border: 1px solid var(--line);
-  margin-bottom: var(--space-5);
-}
-
-.kpi {
-  background: var(--admin-surface);
-  padding: var(--space-3) var(--space-4) var(--space-4);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
 }
 
 .kpi-top {
@@ -349,71 +308,9 @@ h1 {
   margin-bottom: var(--space-1);
 }
 
-.kpi-label {
-  font-size: var(--text-xs);
-  color: var(--ink-4);
-  letter-spacing: 0.04em;
-}
-
 .kpi-ico {
   font-size: 15px;
   color: var(--ink-4);
-}
-
-.kpi-value {
-  font-family: var(--font-display);
-  font-size: var(--text-3xl);
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
-}
-
-.kpi-value.live {
-  color: var(--down);
-}
-
-.kpi-note {
-  font-size: var(--text-xs);
-  color: var(--ink-4);
-}
-
-.panel {
-  background: var(--admin-surface);
-  border: 1px solid var(--line);
-  padding: var(--space-4) var(--space-4) var(--space-3);
-  margin-bottom: var(--space-5);
-  min-width: 0;
-}
-
-.panel-head {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
-  margin-bottom: var(--space-2);
-}
-
-.panel-head h2 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-md);
-  letter-spacing: 0.06em;
-}
-
-.panel-sub {
-  font-size: var(--text-xs);
-  color: var(--ink-4);
-}
-
-.grid-2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-5);
-}
-
-.grid-3 {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-5);
 }
 
 .recent-table {

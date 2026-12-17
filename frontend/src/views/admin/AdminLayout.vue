@@ -27,13 +27,59 @@ const now = ref('')
 
 const authed = computed(() => Boolean(token.value))
 
-const nav = [
-  { name: 'admin-dashboard', label: '流量总览', hint: '访问量 · 来源 · 地区', icon: DataLine },
-  { name: 'admin-deals', label: '羊毛管理', hint: '优惠 · 白嫖 · 标签', icon: Goods },
-  { name: 'admin-deal-stats', label: '点击统计', hint: '各平台点击 · 人数', icon: TrendCharts },
-  { name: 'admin-deal-orders', label: '推广订单', hint: 'GMV · 佣金 · 状态', icon: Tickets },
-  { name: 'admin-rss', label: 'RSS 配置', hint: '订阅源 · 手动抓取', icon: Connection },
-  { name: 'admin-system', label: '系统状态', hint: '数据量 · 时区 · 采集', icon: Monitor },
+const navGroups = [
+  {
+    label: '运营',
+    items: [
+      {
+        name: 'admin-dashboard',
+        label: '流量总览',
+        hint: '访问量 · 来源 · 地区',
+        icon: DataLine,
+        tone: 'tone-flash',
+      },
+      {
+        name: 'admin-deals',
+        label: '羊毛管理',
+        hint: '优惠 · 白嫖 · 标签',
+        icon: Goods,
+        tone: 'tone-deal',
+      },
+      {
+        name: 'admin-deal-stats',
+        label: '点击统计',
+        hint: '各平台点击 · 人数',
+        icon: TrendCharts,
+        tone: 'tone-deal',
+      },
+      {
+        name: 'admin-deal-orders',
+        label: '推广订单',
+        hint: 'GMV · 佣金 · 状态',
+        icon: Tickets,
+        tone: 'tone-gold',
+      },
+    ],
+  },
+  {
+    label: '采集与配置',
+    items: [
+      {
+        name: 'admin-rss',
+        label: 'RSS 配置',
+        hint: '订阅源 · 手动抓取',
+        icon: Connection,
+        tone: 'tone-oil',
+      },
+      {
+        name: 'admin-system',
+        label: '系统状态',
+        hint: '数据量 · 时区 · 采集',
+        icon: Monitor,
+        tone: 'tone-ink',
+      },
+    ],
+  },
 ]
 
 const pad = (n) => String(n).padStart(2, '0')
@@ -133,6 +179,8 @@ onUnmounted(() => {
   </div>
 
   <div v-else class="admin">
+    <span class="ribbon" aria-hidden="true" />
+
     <aside class="side">
       <div class="side-head">
         <img
@@ -145,40 +193,37 @@ onUnmounted(() => {
         />
         <div class="side-title">
           <b>情报台</b>
-          <i>编辑部后台</i>
+          <i>管理端</i>
         </div>
       </div>
 
-      <p class="side-label">工作台</p>
-
       <nav class="side-nav" aria-label="管理端导航">
-        <RouterLink
-          v-for="item in nav"
-          :key="item.name"
-          :to="{ name: item.name }"
-          class="side-link"
-          :class="{ on: route.name === item.name }"
-          :aria-current="route.name === item.name ? 'page' : undefined"
-        >
-          <span class="side-ico">
-            <component :is="item.icon" aria-hidden="true" />
-          </span>
-          <span class="side-text">
-            <span class="label">{{ item.label }}</span>
-            <span class="hint">{{ item.hint }}</span>
-          </span>
-        </RouterLink>
+        <template v-for="group in navGroups" :key="group.label">
+          <p class="side-label">{{ group.label }}</p>
+          <RouterLink
+            v-for="item in group.items"
+            :key="item.name"
+            :to="{ name: item.name }"
+            class="side-link"
+            :class="[item.tone, { on: route.name === item.name }]"
+            :aria-current="route.name === item.name ? 'page' : undefined"
+          >
+            <span class="side-ico">
+              <component :is="item.icon" aria-hidden="true" />
+            </span>
+            <span class="side-text">
+              <span class="label">{{ item.label }}</span>
+              <span class="hint">{{ item.hint }}</span>
+            </span>
+          </RouterLink>
+        </template>
       </nav>
 
-      <div class="side-meta">
-        <span class="meta-label">当前会话</span>
-        <span class="meta-line">
+      <div class="side-foot">
+        <span class="side-session" role="status">
           <i class="dot" aria-hidden="true" />
           已认证 · 令牌存于本机
         </span>
-      </div>
-
-      <div class="side-foot">
         <RouterLink to="/" class="side-action">
           <HomeFilled aria-hidden="true" />
           查看站点
@@ -216,17 +261,29 @@ onUnmounted(() => {
   min-height: 100vh;
   display: grid;
   place-items: center;
-  padding: var(--space-7) var(--space-5);
-  background: var(--admin-bg);
+  padding: var(--space-6) var(--space-5);
 }
 
 .gate-card {
+  position: relative;
   width: 100%;
-  max-width: 440px;
+  max-width: 432px;
   background: var(--admin-surface);
   border: 1px solid var(--line);
-  border-top: 3px solid var(--ink);
-  padding: var(--space-5) var(--space-6) var(--space-6);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  padding: calc(var(--space-5) + 2px) var(--space-6) var(--space-6);
+  overflow: hidden;
+}
+
+.gate-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--ribbon);
 }
 
 .gate-brand {
@@ -235,7 +292,7 @@ onUnmounted(() => {
   gap: var(--space-3);
   padding-bottom: var(--space-4);
   margin-bottom: var(--space-5);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--line-soft);
 }
 
 .gate-brand img {
@@ -251,6 +308,7 @@ onUnmounted(() => {
   font-family: var(--font-display);
   font-size: var(--text-lg);
   letter-spacing: 0.16em;
+  color: var(--ink);
 }
 
 .gate-brand i {
@@ -265,6 +323,7 @@ onUnmounted(() => {
   font-family: var(--font-display);
   font-size: var(--text-2xl);
   letter-spacing: 0.05em;
+  color: var(--ink);
 }
 
 .desc {
@@ -277,6 +336,7 @@ onUnmounted(() => {
 .desc code {
   font-family: var(--font-num);
   background: var(--admin-subtle);
+  border: 1px solid var(--line-soft);
   padding: 1px 5px;
   border-radius: var(--radius-sm);
   font-size: var(--text-xs);
@@ -325,28 +385,31 @@ onUnmounted(() => {
 /* 管理端是桌面工作台，窄屏保持桌面布局并横向滚动；900px-1100px 收窄侧栏 */
 .admin {
   display: grid;
-  grid-template-columns: 248px minmax(0, 1fr);
+  grid-template-columns: 236px minmax(0, 1fr);
   min-height: 100vh;
   min-width: 900px;
-  background: var(--admin-bg);
 }
 
-@media (max-width: 1100px) {
-  .admin {
-    grid-template-columns: 200px minmax(0, 1fr);
-  }
+.ribbon {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--ribbon);
+  z-index: 60;
 }
 
 .side {
-  background: var(--admin-bg);
-  color: var(--ink-2);
-  padding: var(--space-4) var(--space-3) var(--space-4);
   display: flex;
   flex-direction: column;
   position: sticky;
   top: 0;
   height: 100vh;
+  padding: calc(var(--space-4) + 4px) var(--space-3) var(--space-4);
+  background: var(--admin-rail);
   border-right: 1px solid var(--line);
+  overflow-y: auto;
 }
 
 .side-head {
@@ -355,7 +418,7 @@ onUnmounted(() => {
   gap: var(--space-3);
   padding: 2px var(--space-2) var(--space-4);
   border-bottom: 1px solid var(--line);
-  margin-bottom: var(--space-5);
+  margin-bottom: var(--space-4);
 }
 
 .side-head .mark {
@@ -383,52 +446,61 @@ onUnmounted(() => {
   letter-spacing: 0.16em;
 }
 
-.side-label {
-  margin: 0 var(--space-2) var(--space-2);
-  font-family: var(--font-display);
-  font-size: var(--text-xs);
-  color: var(--ink-4);
-  letter-spacing: 0.3em;
-}
-
 .side-nav {
   display: flex;
   flex-direction: column;
   gap: 3px;
 }
 
+.side-label {
+  margin: var(--space-4) var(--space-2) var(--space-1);
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--ink-4);
+  letter-spacing: 0.18em;
+}
+
+.side-label:first-child {
+  margin-top: 0;
+}
+
 .side-link {
   position: relative;
   display: grid;
-  grid-template-columns: 32px minmax(0, 1fr);
+  grid-template-columns: 20px minmax(0, 1fr);
   align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
-  transition: background 0.18s;
+  gap: 10px;
+  padding: 8px 10px 8px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  color: inherit;
+  transition: background 0.16s, border-color 0.16s, box-shadow 0.16s;
 }
 
 .side-link::before {
   content: '';
   position: absolute;
-  left: 0;
-  top: 9px;
-  bottom: 9px;
-  width: 2px;
+  left: -1px;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  border-radius: 2px;
   background: transparent;
-  transition: background 0.18s;
+  transition: background 0.16s;
 }
 
 .side-link:hover {
-  background: var(--admin-hover);
+  background: rgba(255, 255, 255, 0.6);
 }
 
 .side-link.on {
-  background: var(--admin-active);
+  background: var(--admin-surface);
+  border-color: var(--line);
+  box-shadow: var(--shadow-sm);
 }
 
 .side-link.on::before {
-  background: var(--flash);
+  background: var(--tone, var(--flash));
 }
 
 .side :focus-visible {
@@ -436,29 +508,25 @@ onUnmounted(() => {
 }
 
 .side-ico {
-  width: 32px;
-  height: 32px;
+  width: 20px;
+  height: 20px;
   display: grid;
   place-items: center;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--admin-bg);
   color: var(--ink-4);
-  transition: color 0.18s, border-color 0.18s;
+  transition: color 0.16s;
 }
 
 .side-ico svg {
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
 }
 
 .side-link:hover .side-ico {
-  color: var(--ink-3);
+  color: var(--ink-2);
 }
 
 .side-link.on .side-ico {
-  color: var(--ink);
-  border-color: var(--ink-4);
+  color: var(--tone, var(--ink));
 }
 
 .side-text {
@@ -478,7 +546,7 @@ onUnmounted(() => {
   font-size: var(--text-xs);
   line-height: 1.5;
   color: var(--ink-4);
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -489,31 +557,23 @@ onUnmounted(() => {
   font-weight: 600;
 }
 
-/* 会话信息 */
-.side-meta {
-  margin-top: var(--space-5);
-  padding: var(--space-3);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--admin-subtle);
+.side-foot {
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: 2px;
 }
 
-.meta-label {
-  font-family: var(--font-display);
-  font-size: var(--text-xs);
-  color: var(--ink-4);
-  letter-spacing: 0.24em;
-}
-
-.meta-line {
+.side-session {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  font-size: var(--text-sm);
-  color: var(--ink-2);
+  padding: 2px 10px var(--space-2);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--ink-3);
   letter-spacing: 0.02em;
 }
 
@@ -522,17 +582,8 @@ onUnmounted(() => {
   height: 6px;
   border-radius: 50%;
   background: var(--down);
-  box-shadow: 0 0 0 3px rgba(31, 107, 74, 0.12);
+  box-shadow: 0 0 0 3px rgba(10, 122, 85, 0.14);
   flex: none;
-}
-
-.side-foot {
-  margin-top: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--line);
 }
 
 .side-action {
@@ -540,14 +591,14 @@ onUnmounted(() => {
   align-items: center;
   gap: var(--space-2);
   text-align: left;
-  padding: var(--space-2) var(--space-3);
+  padding: 7px 10px;
   background: transparent;
   border: 0;
   color: var(--ink-3);
   font-size: var(--text-sm);
   cursor: pointer;
-  border-radius: var(--radius-sm);
-  transition: background 0.18s, color 0.18s;
+  border-radius: var(--radius);
+  transition: background 0.16s, color 0.16s;
 }
 
 .side-action svg {
@@ -570,7 +621,7 @@ onUnmounted(() => {
 
 .topbar {
   position: sticky;
-  top: 0;
+  top: 4px;
   z-index: 20;
   height: 52px;
   display: flex;
@@ -578,7 +629,8 @@ onUnmounted(() => {
   justify-content: space-between;
   gap: var(--space-5);
   padding: 0 var(--space-6);
-  background: var(--admin-bg);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--line);
 }
 
@@ -597,7 +649,7 @@ onUnmounted(() => {
 
 .crumb .cur {
   color: var(--ink);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .clock {
@@ -618,5 +670,19 @@ onUnmounted(() => {
 .content {
   padding: var(--space-5) var(--space-6) var(--space-8);
   min-width: 0;
+}
+
+@media (max-width: 1100px) {
+  .admin {
+    grid-template-columns: 204px minmax(0, 1fr);
+  }
+
+  .content {
+    padding: var(--space-4) var(--space-4) var(--space-7);
+  }
+
+  .topbar {
+    padding: 0 var(--space-4);
+  }
 }
 </style>

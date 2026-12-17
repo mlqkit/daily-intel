@@ -59,8 +59,8 @@ onMounted(load)
 </script>
 
 <template>
-  <div class="sys">
-    <header class="head">
+  <div class="sys adm-page tone-ink">
+    <header class="adm-head">
       <div>
         <h1>系统状态</h1>
         <p class="sub">数据量、时区与采集任务</p>
@@ -95,10 +95,10 @@ onMounted(load)
         </el-descriptions-item>
       </el-descriptions>
 
-      <section class="panel">
-        <div class="panel-head">
+      <section class="adm-panel">
+        <div class="adm-panel-head">
           <h2>数据量</h2>
-          <span class="panel-sub">当前库内记录数</span>
+          <span class="adm-panel-sub">当前库内记录数</span>
         </div>
         <div class="counts">
           <div v-for="(v, k) in state.health.counts" :key="k" class="count">
@@ -111,10 +111,10 @@ onMounted(load)
         </div>
       </section>
 
-      <section class="panel">
-        <div class="panel-head">
+      <section class="adm-panel">
+        <div class="adm-panel-head">
           <h2>手动采集</h2>
-          <span class="panel-sub">定时任务会自动执行，这里可立即触发一次</span>
+          <span class="adm-panel-sub">定时任务会自动执行，这里可立即触发一次</span>
         </div>
         <div class="tasks">
           <div v-for="t in TASKS" :key="t.key" class="task">
@@ -157,36 +157,15 @@ onMounted(load)
   width: 100%;
 }
 
-.head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-5);
-  border-bottom: 2px solid var(--ink);
-  padding-bottom: var(--space-3);
-  margin-bottom: var(--space-5);
-  flex-wrap: wrap;
-}
-
-h1 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-2xl);
-  letter-spacing: 0.05em;
-}
-
-.sub {
-  margin: var(--space-1) 0 0;
-  font-size: var(--text-sm);
-  color: var(--ink-4);
-}
-
 .page-alert {
   margin-bottom: var(--space-4);
 }
 
 .info-desc {
-  margin-bottom: var(--space-5);
+  margin-bottom: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
 }
 
 .info-desc :deep(.el-descriptions__label) {
@@ -206,35 +185,13 @@ h1 {
   padding: var(--space-2) var(--space-3);
 }
 
-.panel {
+.info-desc :deep(.el-descriptions__body) {
   background: var(--admin-surface);
-  border: 1px solid var(--line);
-  padding: var(--space-4);
-  margin-bottom: var(--space-5);
-}
-
-.panel-head {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
-  margin-bottom: var(--space-3);
-}
-
-.panel-head h2 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-md);
-  letter-spacing: 0.06em;
-}
-
-.panel-sub {
-  font-size: var(--text-xs);
-  color: var(--ink-4);
 }
 
 .counts {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
   gap: 1px;
   background: var(--line-soft);
   border: 1px solid var(--line-soft);
@@ -275,11 +232,13 @@ h1 {
   gap: var(--space-3);
   padding: var(--space-3);
   border: 1px solid var(--line-soft);
-  transition: border-color 0.2s;
+  border-radius: var(--radius-sm);
+  transition: border-color 0.2s, background 0.2s;
 }
 
 .task:hover {
   border-color: var(--ink-4);
+  background: var(--admin-subtle);
 }
 
 .task-info {
@@ -303,8 +262,21 @@ h1 {
   font-size: var(--text-sm);
 }
 
-.tips-alert {
+.tips-alert.el-alert--info.is-light {
   align-items: flex-start;
+  background: var(--admin-subtle);
+  border-color: var(--line);
+  color: var(--ink-2);
+}
+
+.tips-alert :deep(.el-alert__icon) {
+  color: var(--oil);
+}
+
+.tips-alert :deep(.el-alert__title) {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .tips {
@@ -317,7 +289,8 @@ h1 {
 
 .tips code {
   font-family: var(--font-num);
-  background: var(--admin-subtle);
+  background: var(--admin-surface);
+  border: 1px solid var(--line-soft);
   padding: 1px 5px;
   border-radius: var(--radius-sm);
   font-size: var(--text-xs);

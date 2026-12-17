@@ -126,13 +126,13 @@ onMounted(load)
 </script>
 
 <template>
-  <div class="orders">
-    <header class="head">
+  <div class="orders adm-page tone-gold">
+    <header class="adm-head">
       <div>
         <h1>推广订单</h1>
         <p class="sub">多多进宝订单增量同步 · 付款金额与预估佣金</p>
       </div>
-      <div class="head-actions">
+      <div class="adm-head-actions">
         <el-radio-group :model-value="days" @change="setDays">
           <el-radio-button v-for="d in DAY_OPTIONS" :key="d" :value="d">
             近 {{ d }} 天
@@ -149,30 +149,30 @@ onMounted(load)
       上次同步 <span class="num">{{ fmt(stats.last_sync) }}</span>
     </p>
 
-    <div class="tiles">
-      <div class="tile">
-        <span class="tile-label">订单数</span>
-        <span class="tile-value num">{{ stats.totals.orders || 0 }}</span>
+    <div class="adm-tiles">
+      <div class="adm-tile">
+        <span class="adm-tile-label">订单数</span>
+        <span class="adm-tile-value">{{ stats.totals.orders || 0 }}</span>
       </div>
-      <div class="tile">
-        <span class="tile-label">付款金额</span>
-        <span class="tile-value num">¥{{ money(stats.totals.amount || 0) }}</span>
+      <div class="adm-tile">
+        <span class="adm-tile-label">付款金额</span>
+        <span class="adm-tile-value">¥{{ money(stats.totals.amount || 0) }}</span>
       </div>
-      <div class="tile">
-        <span class="tile-label">预估佣金</span>
-        <span class="tile-value num">¥{{ money(stats.totals.commission || 0) }}</span>
+      <div class="adm-tile">
+        <span class="adm-tile-label">预估佣金</span>
+        <span class="adm-tile-value">¥{{ money(stats.totals.commission || 0) }}</span>
       </div>
-      <div class="tile">
-        <span class="tile-label">已结算佣金</span>
-        <span class="tile-value num">¥{{ money(stats.totals.settled || 0) }}</span>
+      <div class="adm-tile">
+        <span class="adm-tile-label">已结算佣金</span>
+        <span class="adm-tile-value">¥{{ money(stats.totals.settled || 0) }}</span>
       </div>
     </div>
 
     <div class="cols">
-      <section class="panel">
-        <div class="panel-head">
+      <section class="adm-panel">
+        <div class="adm-panel-head">
           <h2>订单趋势</h2>
-          <span class="panel-sub">近 {{ days }} 天 · 单量</span>
+          <span class="adm-panel-sub">近 {{ days }} 天 · 单量</span>
         </div>
         <TrafficChart
           v-if="stats.trend.length"
@@ -184,10 +184,10 @@ onMounted(load)
         <el-empty v-else description="暂无数据" :image-size="60" />
       </section>
 
-      <section class="panel">
-        <div class="panel-head">
+      <section class="adm-panel">
+        <div class="adm-panel-head">
           <h2>佣金趋势</h2>
-          <span class="panel-sub">近 {{ days }} 天 · 预估佣金</span>
+          <span class="adm-panel-sub">近 {{ days }} 天 · 预估佣金</span>
         </div>
         <TrafficChart
           v-if="stats.trend.length"
@@ -200,10 +200,10 @@ onMounted(load)
       </section>
     </div>
 
-    <section class="panel">
-      <div class="panel-head">
+    <section class="adm-panel">
+      <div class="adm-panel-head">
         <h2>订单列表</h2>
-        <span class="panel-sub">按付款时间排序</span>
+        <span class="adm-panel-sub">按付款时间排序</span>
       </div>
       <div class="filters">
         <el-select
@@ -247,11 +247,9 @@ onMounted(load)
       <el-table
         v-loading="loading"
         :data="rows"
-        border
-        stripe
         empty-text="还没有订单，点右上角「同步订单」"
       >
-        <el-table-column label="时间" width="130">
+        <el-table-column label="时间" width="148">
           <template #default="{ row }">{{ fmt(row.pay_time || row.order_time) }}</template>
         </el-table-column>
         <el-table-column label="平台" width="100">
@@ -280,7 +278,7 @@ onMounted(load)
         </el-table-column>
       </el-table>
 
-      <div class="pager">
+      <div class="adm-pager">
         <el-pagination
           v-model:current-page="page"
           :page-size="size"
@@ -292,12 +290,12 @@ onMounted(load)
     </section>
 
     <div class="cols">
-      <section class="panel">
-        <div class="panel-head">
+      <section class="adm-panel">
+        <div class="adm-panel-head">
           <h2>平台汇总</h2>
-          <span class="panel-sub">近 {{ days }} 天</span>
+          <span class="adm-panel-sub">近 {{ days }} 天</span>
         </div>
-        <el-table :data="stats.by_platform" size="small" border empty-text="暂无数据">
+        <el-table :data="stats.by_platform" size="small" empty-text="暂无数据">
           <el-table-column label="平台" min-width="120">
             <template #default="{ row }">{{ platformLabel(row.platform) }}</template>
           </el-table-column>
@@ -311,12 +309,12 @@ onMounted(load)
         </el-table>
       </section>
 
-      <section class="panel">
-        <div class="panel-head">
+      <section class="adm-panel">
+        <div class="adm-panel-head">
           <h2>状态分布</h2>
-          <span class="panel-sub">近 {{ days }} 天</span>
+          <span class="adm-panel-sub">近 {{ days }} 天</span>
         </div>
-        <el-table :data="stats.status" size="small" border empty-text="暂无数据">
+        <el-table :data="stats.status" size="small" empty-text="暂无数据">
           <el-table-column prop="text" label="状态" min-width="120" />
           <el-table-column prop="orders" label="订单" width="80" align="right" />
           <el-table-column label="佣金" width="110" align="right">
@@ -333,103 +331,16 @@ onMounted(load)
   width: 100%;
 }
 
-.head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-5);
-  border-bottom: 2px solid var(--ink);
-  padding-bottom: var(--space-3);
-  margin-bottom: var(--space-3);
-  flex-wrap: wrap;
-}
-
-h1 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-2xl);
-  letter-spacing: 0.05em;
-}
-
-.sub {
-  margin: var(--space-1) 0 0;
-  font-size: var(--text-sm);
-  color: var(--ink-4);
-}
-
-.head-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
 .sync-note {
-  margin: 0 0 var(--space-3);
+  margin: calc(var(--space-1) * -1) 0 var(--space-3);
   font-size: var(--text-xs);
   color: var(--ink-4);
-}
-
-.tiles {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: var(--space-3);
-  margin-bottom: var(--space-5);
-}
-
-.tile {
-  background: var(--admin-surface);
-  border: 1px solid var(--line);
-  border-top: 3px solid var(--deal);
-  padding: var(--space-3) var(--space-4);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-.tile-label {
-  font-size: var(--text-xs);
-  color: var(--ink-4);
-  letter-spacing: 0.04em;
-}
-
-.tile-value {
-  font-size: var(--text-xl);
-  font-weight: 600;
-  color: var(--ink);
 }
 
 .cols {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-4);
-  margin-bottom: var(--space-4);
-}
-
-.panel {
-  background: var(--admin-surface);
-  border: 1px solid var(--line);
-  padding: var(--space-3) var(--space-4);
-  margin-bottom: var(--space-4);
-}
-
-.panel-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: var(--space-3);
-}
-
-.panel-head h2 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-md);
-  letter-spacing: 0.04em;
-}
-
-.panel-sub {
-  font-size: var(--text-xs);
-  color: var(--ink-4);
 }
 
 .filters {
@@ -447,12 +358,6 @@ h1 {
 .commission {
   color: var(--deal);
   font-family: var(--font-num);
-}
-
-.pager {
-  display: flex;
-  justify-content: flex-end;
-  padding-top: var(--space-3);
 }
 
 @media (max-width: 840px) {

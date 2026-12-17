@@ -498,13 +498,13 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="deals-admin">
-    <header class="head">
+  <div class="deals-admin adm-page tone-deal">
+    <header class="adm-head">
       <div>
         <h1>羊毛管理</h1>
         <p class="sub">网购优惠自动采集 · 白嫖资源手工录入 · 分类与标签</p>
       </div>
-      <div class="head-actions">
+      <div class="adm-head-actions">
         <el-button :icon="Plus" type="primary" @click="openCreate">新增福利</el-button>
         <el-button :icon="Setting" @click="openConfig">账号配置</el-button>
         <el-button :icon="DataLine" @click="goStats">点击统计</el-button>
@@ -512,9 +512,9 @@ onMounted(() => {
       </div>
     </header>
 
-    <section class="panel">
+    <section class="adm-panel filter-panel">
       <div class="collect-row">
-        <span class="panel-sub">采集：</span>
+        <span class="adm-panel-sub">采集：</span>
         <el-button size="small" :icon="Upload" :loading="busy === 'all'" @click="doCollect('')">全部源</el-button>
         <el-button size="small" :loading="busy === 'taobao'" @click="doCollect('taobao')">淘宝联盟</el-button>
         <el-button size="small" :loading="busy === 'pdd'" @click="doCollect('pdd')">多多进宝</el-button>
@@ -556,78 +556,78 @@ onMounted(() => {
       </div>
     </section>
 
-    <el-table
-      ref="tableRef"
-      v-loading="loading"
-      :data="rows"
-      row-key="id"
-      border
-      stripe
-      class="table"
-      @selection-change="onSelectionChange"
-    >
-      <el-table-column type="selection" width="46" />
-      <el-table-column prop="id" label="ID" width="70" />
-      <el-table-column label="类型" width="80">
-        <template #default="{ row }">
-          <el-tag size="small" :type="row.kind === 'freebie' ? 'success' : 'warning'" effect="plain" disable-transitions>
-            {{ kindLabel(row.kind) }}
-          </el-tag>
-        </template>
-      </el-table-column>
-      <el-table-column prop="title" label="标题" min-width="220" show-overflow-tooltip />
-      <el-table-column prop="mall" label="平台" width="100" />
-      <el-table-column label="价格" width="110">
-        <template #default="{ row }">
-          <span v-if="row.price !== null" class="num">¥{{ row.price }}</span>
-          <span v-else-if="row.price_text">{{ row.price_text }}</span>
-          <span v-else>—</span>
-        </template>
-      </el-table-column>
-      <el-table-column prop="category" label="分类" width="90" />
-      <el-table-column label="标签" min-width="140">
-        <template #default="{ row }">
-          <span v-if="!row.tags || !row.tags.length" class="muted">—</span>
-          <el-tag
-            v-for="t in row.tags"
-            :key="t.id"
-            size="small"
-            effect="plain"
-            class="tag"
-            disable-transitions
-          >#{{ t.name }}</el-tag>
-        </template>
-      </el-table-column>
-      <el-table-column prop="source" label="来源" width="100">
-        <template #default="{ row }">{{ sourceLabel(row.source) }}</template>
-      </el-table-column>
-      <el-table-column label="状态" width="90">
-        <template #default="{ row }">
-          <el-tag size="small" :type="statusMeta(row.status)[1]" effect="plain" disable-transitions>
-            {{ statusMeta(row.status)[0] }}
-          </el-tag>
-        </template>
-      </el-table-column>
-      <el-table-column label="发布" width="130">
-        <template #default="{ row }">{{ fmt(row.published_at) }}</template>
-      </el-table-column>
-      <el-table-column label="操作" width="130" fixed="right">
-        <template #default="{ row }">
-          <el-button link type="primary" :icon="Edit" @click="openEdit(row)">编辑</el-button>
-          <el-button link type="danger" :icon="Delete" @click="remove(row)">删除</el-button>
-        </template>
-      </el-table-column>
-    </el-table>
+    <section class="adm-panel is-flush table-panel">
+      <el-table
+        ref="tableRef"
+        v-loading="loading"
+        :data="rows"
+        row-key="id"
+        class="adm-table"
+        @selection-change="onSelectionChange"
+      >
+        <el-table-column type="selection" width="46" />
+        <el-table-column prop="id" label="ID" width="70" />
+        <el-table-column label="类型" width="80">
+          <template #default="{ row }">
+            <el-tag size="small" :type="row.kind === 'freebie' ? 'success' : 'warning'" effect="plain" disable-transitions>
+              {{ kindLabel(row.kind) }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="title" label="标题" min-width="220" show-overflow-tooltip />
+        <el-table-column prop="mall" label="平台" width="100" />
+        <el-table-column label="价格" width="110">
+          <template #default="{ row }">
+            <span v-if="row.price !== null" class="num">¥{{ row.price }}</span>
+            <span v-else-if="row.price_text">{{ row.price_text }}</span>
+            <span v-else class="adm-muted">—</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="category" label="分类" width="90" />
+        <el-table-column label="标签" min-width="140">
+          <template #default="{ row }">
+            <span v-if="!row.tags || !row.tags.length" class="adm-muted">—</span>
+            <el-tag
+              v-for="t in row.tags"
+              :key="t.id"
+              size="small"
+              effect="plain"
+              class="tag"
+              disable-transitions
+            >#{{ t.name }}</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="source" label="来源" width="100">
+          <template #default="{ row }">{{ sourceLabel(row.source) }}</template>
+        </el-table-column>
+        <el-table-column label="状态" width="90">
+          <template #default="{ row }">
+            <el-tag size="small" :type="statusMeta(row.status)[1]" effect="plain" disable-transitions>
+              {{ statusMeta(row.status)[0] }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="发布" width="148">
+          <template #default="{ row }">{{ fmt(row.published_at) }}</template>
+        </el-table-column>
+        <el-table-column label="操作" width="156" fixed="right">
+          <template #default="{ row }">
+            <el-button link type="primary" :icon="Edit" @click="openEdit(row)">编辑</el-button>
+            <el-button link type="danger" :icon="Delete" @click="remove(row)">删除</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
 
-    <div class="pager">
-      <el-pagination
-        v-model:current-page="page"
-        :page-size="size"
-        :total="total"
-        layout="total, prev, pager, next"
-        @current-change="load"
-      />
-    </div>
+      <div class="adm-pager">
+        <el-pagination
+          v-model:current-page="page"
+          :page-size="size"
+          :total="total"
+          layout="total, prev, pager, next"
+          @current-change="load"
+        />
+      </div>
+    </section>
 
     <!-- 新增/编辑 -->
     <el-dialog v-model="dialog.visible" :title="dialog.mode === 'create' ? '新增福利' : '编辑福利'" width="640px">
@@ -715,7 +715,7 @@ onMounted(() => {
         </el-select>
         <el-button type="primary" :icon="Plus" @click="addCategory">添加</el-button>
       </div>
-      <el-table :data="categories" size="small" border class="manage-table">
+      <el-table :data="categories" size="small" class="manage-table">
         <el-table-column prop="name" label="名称" />
         <el-table-column label="归属" width="100">
           <template #default="{ row }">
@@ -737,7 +737,7 @@ onMounted(() => {
         <el-input v-model="tagDialog.color" placeholder="颜色 #hex（可选）" style="width: 140px" />
         <el-button type="primary" :icon="Plus" @click="addTag">添加</el-button>
       </div>
-      <el-table :data="tags" size="small" border class="manage-table">
+      <el-table :data="tags" size="small" class="manage-table">
         <el-table-column prop="name" label="名称" />
         <el-table-column label="操作" width="80">
           <template #default="{ row }">
@@ -1080,40 +1080,8 @@ onMounted(() => {
   width: 100%;
 }
 
-.head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-5);
-  border-bottom: 2px solid var(--ink);
-  padding-bottom: var(--space-3);
-  margin-bottom: var(--space-4);
-  flex-wrap: wrap;
-}
-
-h1 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-2xl);
-  letter-spacing: 0.05em;
-}
-
-.sub {
-  margin: var(--space-1) 0 0;
-  font-size: var(--text-sm);
-  color: var(--ink-4);
-}
-
-.head-actions {
-  display: flex;
-  gap: var(--space-2);
-}
-
-.panel {
-  background: var(--admin-surface);
-  border: 1px solid var(--line);
+.filter-panel {
   padding: var(--space-3) var(--space-4);
-  margin-bottom: var(--space-4);
 }
 
 .collect-row {
@@ -1126,11 +1094,6 @@ h1 {
   border-bottom: 1px solid var(--line-soft);
 }
 
-.panel-sub {
-  font-size: var(--text-xs);
-  color: var(--ink-4);
-}
-
 .spacer {
   flex: 1;
 }
@@ -1141,26 +1104,12 @@ h1 {
   flex-wrap: wrap;
 }
 
-.table {
-  width: 100%;
-}
-
 .tag {
   margin-right: 4px;
 }
 
-.muted {
-  color: var(--ink-4);
-}
-
 .num {
   font-family: var(--font-num);
-}
-
-.pager {
-  display: flex;
-  justify-content: flex-end;
-  padding-top: var(--space-3);
 }
 
 .manage-add {
@@ -1279,7 +1228,7 @@ h1 {
 }
 
 .cfg-tab-state[data-tone='ok'] {
-  color: #047857;
+  color: var(--down);
 }
 
 .cfg-tab-state[data-tone='warn'] {
@@ -1294,7 +1243,7 @@ h1 {
   margin-top: 4px;
   border-radius: 50%;
   background: var(--down);
-  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.12);
+  box-shadow: 0 0 0 3px rgba(10, 122, 85, 0.14);
 }
 
 .cfg-panel {
@@ -1391,7 +1340,7 @@ h1 {
 }
 
 .cfg-hint-error {
-  color: #92400E;
+  color: var(--el-color-warning-dark-2, #7B4C04);
 }
 
 .cfg-footer {
@@ -1456,7 +1405,7 @@ h1 {
 .cfg-test-result.is-error {
   border-left-color: var(--gold);
   background: var(--tint-warn);
-  color: #92400E;
+  color: var(--el-color-warning-dark-2, #7B4C04);
 }
 
 .cfg-test-result p {

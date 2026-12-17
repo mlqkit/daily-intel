@@ -1,0 +1,441 @@
+/* ============================================================
+ * 管理端主题 · 薄荷纸上的编辑部工作台
+ * 画布：薄荷纸 var(--paper) ｜ 纸面：白 var(--admin-surface)
+ * 线条：松绿细线 var(--line) ｜ 字体：标题宋体 + 数据 Bahnschrift
+ * 信号色：沿用站点四栏专色，每个模块一个 --tone
+ * ============================================================ */
+
+body.admin-console {
+  /* ---------- 画布与纸面 ---------- */
+  --admin-bg: #ECF7F1;
+  --admin-rail: #E3F2EB;
+  --admin-surface: #FFFFFF;
+  --admin-subtle: #F4FAF7;
+  --admin-hover: #D9EBE3;
+  --admin-active: #FFFFFF;
+
+  background-color: var(--admin-bg);
+  background-image: linear-gradient(180deg, #DEF3E7 0px, var(--admin-bg) 420px);
+  background-attachment: fixed;
+
+  /* ---------- Element Plus · 主色 = 松绿墨 ---------- */
+  --el-color-primary: #11332B;
+  --el-color-primary-light-3: #31594C;
+  --el-color-primary-light-5: #628A7C;
+  --el-color-primary-light-7: #A8C4BA;
+  --el-color-primary-light-8: #CFE1DA;
+  --el-color-primary-light-9: #ECF5F1;
+  --el-color-primary-dark-2: #0A241E;
+
+  /* ---------- 语义色对齐站点四栏专色 ---------- */
+  --el-color-success: #0A7A55;
+  --el-color-success-light-3: #3A9474;
+  --el-color-success-light-5: #74B39C;
+  --el-color-success-light-7: #B0D7C8;
+  --el-color-success-light-8: #D5E9E1;
+  --el-color-success-light-9: #EBF7F2;
+  --el-color-success-dark-2: #086243;
+
+  --el-color-danger: #C22C54;
+  --el-color-danger-light-3: #D25673;
+  --el-color-danger-light-5: #E0859A;
+  --el-color-danger-light-7: #EEBACA;
+  --el-color-danger-light-8: #F5D8E0;
+  --el-color-danger-light-9: #FBECF0;
+  --el-color-danger-dark-2: #9B2343;
+
+  --el-color-warning: #9A5F05;
+  --el-color-warning-light-3: #B37B2C;
+  --el-color-warning-light-5: #CDA05F;
+  --el-color-warning-light-7: #E2C59B;
+  --el-color-warning-light-8: #EFDFC4;
+  --el-color-warning-light-9: #F9F2E6;
+  --el-color-warning-dark-2: #7B4C04;
+
+  --el-color-info: #567468;
+  --el-color-info-light-3: #7B9289;
+  --el-color-info-light-5: #A3B4AE;
+  --el-color-info-light-7: #C6D1CD;
+  --el-color-info-light-8: #DBE3E0;
+  --el-color-info-light-9: #EEF4F2;
+  --el-color-info-dark-2: #455E54;
+
+  /* ---------- Element Plus · 通用令牌 ---------- */
+  --el-font-family: var(--font-body);
+  --el-font-size-base: var(--text-sm);
+  --el-border-radius-base: var(--radius);
+  --el-border-radius-small: var(--radius-sm);
+  --el-border-color: var(--line);
+  --el-border-color-light: var(--line-soft);
+  --el-border-color-lighter: #EAF3EE;
+  --el-border-color-extra-light: #F2F8F5;
+  --el-text-color-primary: var(--ink);
+  --el-text-color-regular: var(--ink-2);
+  --el-text-color-secondary: var(--ink-4);
+  --el-text-color-placeholder: #7E9A8F;
+  --el-text-color-disabled: #A9BFB6;
+  --el-fill-color: #E9F3EE;
+  --el-fill-color-light: var(--admin-subtle);
+  --el-fill-color-lighter: #F8FCFA;
+  --el-fill-color-blank: #FFFFFF;
+  --el-bg-color: #FFFFFF;
+  --el-bg-color-page: var(--admin-bg);
+  --el-bg-color-overlay: #FFFFFF;
+  --el-disabled-bg-color: #EEF5F1;
+  --el-mask-color: rgba(17, 51, 43, 0.42);
+  --el-box-shadow-light: var(--shadow-md);
+
+  /* ---------- 表格 ---------- */
+  --el-table-bg-color: transparent;
+  --el-table-tr-bg-color: transparent;
+  --el-table-header-bg-color: var(--admin-subtle);
+  --el-table-row-hover-bg-color: #F3FAF6;
+  --el-table-border-color: var(--line-soft);
+  --el-table-text-color: var(--ink-2);
+  --el-table-header-text-color: var(--ink-3);
+  --el-table-expanded-cell-bg-color: #FFFFFF;
+}
+
+/* ============ Element Plus 细节收敛 ============ */
+body.admin-console .el-table {
+  --el-table-header-bg-color: var(--admin-subtle);
+  font-size: var(--text-sm);
+}
+
+body.admin-console .el-table th.el-table__cell {
+  font-weight: 600;
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+}
+
+body.admin-console .el-table td.el-table__cell {
+  padding: 9px 0;
+}
+
+body.admin-console .el-table .cell {
+  line-height: 1.5;
+}
+
+body.admin-console .el-table__empty-text {
+  color: var(--ink-4);
+  font-size: var(--text-sm);
+}
+
+body.admin-console .el-button {
+  letter-spacing: 0.03em;
+}
+
+body.admin-console .el-tag {
+  --el-tag-border-radius: 2px;
+  font-weight: 500;
+}
+
+body.admin-console .el-alert {
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+}
+
+body.admin-console .el-alert--info.is-light {
+  background: var(--flash-tint);
+  border-color: #C8D8FB;
+  color: var(--ink-2);
+}
+
+body.admin-console .el-alert--error.is-light {
+  background: #FBECEF;
+  border-color: #F1CAD4;
+  color: #8E1F3B;
+}
+
+body.admin-console .el-alert__title {
+  font-size: var(--text-xs);
+}
+
+body.admin-console .el-dialog {
+  --el-dialog-padding-primary: 20px;
+  --el-dialog-bg-color: var(--admin-surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+}
+
+body.admin-console .el-dialog__header {
+  padding-bottom: var(--space-3);
+  margin-bottom: var(--space-4);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+body.admin-console .el-dialog__title {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--ink);
+}
+
+body.admin-console .el-dialog__headerbtn {
+  top: 8px;
+  right: 8px;
+}
+
+body.admin-console .el-message-box {
+  --el-messagebox-border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-lg);
+}
+
+body.admin-console .el-message-box__title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+body.admin-console .el-pagination {
+  --el-pagination-bg-color: transparent;
+  --el-pagination-button-disabled-bg-color: transparent;
+}
+
+body.admin-console .el-pagination .el-pager li {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+
+body.admin-console .el-empty__description p {
+  color: var(--ink-4);
+}
+
+body.admin-console .el-loading-mask {
+  background-color: rgba(255, 255, 255, 0.72);
+}
+
+/* ============ 信号色（模块色调） ============ */
+.tone-flash {
+  --tone: var(--flash);
+  --tone-tint: var(--flash-tint);
+}
+
+.tone-deal {
+  --tone: var(--deal);
+  --tone-tint: var(--deal-tint);
+}
+
+.tone-gold {
+  --tone: var(--gold);
+  --tone-tint: var(--gold-tint);
+}
+
+.tone-oil {
+  --tone: var(--oil);
+  --tone-tint: var(--oil-tint);
+}
+
+.tone-ink {
+  --tone: var(--ink-3);
+  --tone-tint: #E6F1EC;
+}
+
+/* ============ 共享版式原语 ============ */
+.adm-page {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* 页面头部：宋体标题 + 细线 + 模块色短横 */
+.adm-head {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-5);
+  flex-wrap: wrap;
+  padding-bottom: var(--space-3);
+  margin-bottom: var(--space-5);
+  border-bottom: 1px solid var(--line);
+}
+
+.adm-head::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 56px;
+  height: 3px;
+  background: var(--tone, var(--ink));
+}
+
+.adm-head h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.adm-head .sub {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--ink-4);
+}
+
+.adm-head-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+/* 纸面板 */
+.adm-panel {
+  position: relative;
+  background: var(--admin-surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+  margin-bottom: var(--space-4);
+  min-width: 0;
+}
+
+.adm-panel.is-flush {
+  padding: 0;
+  overflow: hidden;
+}
+
+.adm-panel.is-flush > .el-table {
+  width: 100%;
+}
+
+.adm-panel.is-flush .adm-pager {
+  margin-top: 0;
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--line-soft);
+}
+
+.adm-panel-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.adm-panel-head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+}
+
+.adm-panel-sub {
+  font-size: var(--text-xs);
+  color: var(--ink-4);
+  letter-spacing: 0.03em;
+}
+
+/* 指标账页条 */
+.adm-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: var(--space-4);
+}
+
+.adm-tile {
+  background: var(--admin-surface);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.adm-tile-label {
+  font-size: var(--text-xs);
+  color: var(--ink-4);
+  letter-spacing: 0.04em;
+}
+
+.adm-tile-value {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-3xl);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.adm-tile-value.live {
+  color: var(--down);
+}
+
+.adm-tile-note {
+  font-size: var(--text-xs);
+  color: var(--ink-4);
+}
+
+/* 布局网格 */
+.adm-grid-2,
+.adm-grid-3 {
+  display: grid;
+  gap: var(--space-4);
+  margin-bottom: 0;
+}
+
+.adm-grid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.adm-grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.adm-grid-2 > .adm-panel,
+.adm-grid-3 > .adm-panel {
+  margin-bottom: var(--space-4);
+}
+
+/* 表格与分页 */
+.adm-table {
+  width: 100%;
+}
+
+.adm-pager {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: var(--space-3);
+}
+
+.adm-muted {
+  color: var(--ink-4);
+}
+
+.adm-num {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 1100px) {
+  .adm-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 840px) {
+  .adm-grid-2,
+  .adm-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
