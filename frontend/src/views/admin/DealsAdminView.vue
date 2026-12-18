@@ -339,7 +339,7 @@ async function openConfig() {
       deals_retention_days: Number(c.deals_retention_days) || 90,
       click_retention_days: Number(c.click_retention_days) || 180,
       taobao_app_key: c.taobao_app_key || '',
-      taobao_app_secret: '',
+      taobao_app_secret: c.taobao_app_secret || '',
       taobao_pid: c.taobao_pid || '',
       taobao_adzone_id: c.taobao_adzone_id || '',
       taobao_material_ids: String(c.taobao_material_ids || c.taobao_material_id || '3756')
@@ -348,7 +348,7 @@ async function openConfig() {
         .filter(Boolean),
       taobao_material_mode: c.taobao_material_mode || 'all',
       pdd_client_id: c.pdd_client_id || '',
-      pdd_client_secret: '',
+      pdd_client_secret: c.pdd_client_secret || '',
       pdd_pid: c.pdd_pid || '',
     }
     configDialog.testResult = null

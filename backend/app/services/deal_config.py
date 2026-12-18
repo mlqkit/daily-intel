@@ -71,8 +71,9 @@ def save_deal_config(db: Session, data: dict) -> None:
 
 
 def masked_deal_config(cfg: dict) -> dict:
-    out = {k: cfg.get(k, "") for k in DEAL_KEYS if k not in SECRET_KEYS}
+    """返回给管理端配置页：包含密钥原值（前端默认密码框掩码展示，可切换查看），
+    并附带 *_set 标记已配置状态。"""
+    out = {k: cfg.get(k, "") for k in DEAL_KEYS}
     for key in SECRET_KEYS:
-        out[key] = ""
         out[f"{key}_set"] = bool(cfg.get(key))
     return out
